@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title>Login</title>
+</head>
+<body>
+<div layout:fragment="content">
+<!--  Mesaj de autentificare reusita!-->
+  <div th:if="${session.successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <strong>[[${session.successMessage}]]</strong>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  <div class="p-5 mb-5 text-center bg-light ">
+    <img th:src="@{/images/heartbeat.png}" class="img-fluid" style="max-width:150px" alt="files-pic">
+    <h5 class="display-3 text-center fw-bold">
+      Digitalizarea Fișelor Medicale
+    </h5>
+    <h5 class="text-center">
+      Gestionează fișele medicale, tratamentele și monitorizarea sănătății într-un
+    </h5>
+    <h5 class="text-center">mod modern și securizat.</h5>
+
+    <button type="button" class="btn btn-info">Autentifică-te</button>
+    <button type="button" class="btn btn-info">Creează cont</button>
+  </div>
+  <div class="container">
+  <div class="row">
+    <h2 class="text-center fw-bold">
+        Funcționalități principale
+    </h2>
+    <div class="row g-4">
+      <div class="col-md-4 d-flex">
+        <div class="text-center p-4 rounded bg-primary bg-opacity-10 border shadow-sm hover-shadow transition w-100 h-100">
+          <img th:src="@{/images/files.png}" class="img-fluid w-25 mb-3" alt="files-pic">
+          <h3>Fișe medicale digitale</h3>
+          <p>Gestionează și accesează fișele medicale oricând, oriunde</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 d-flex">
+        <div class="text-center p-4 rounded bg-primary bg-opacity-10 border shadow-sm hover-shadow transition w-100 h-100">
+          <img th:src="@{/images/heart.png}" class="img-fluid w-25 mb-3" alt="heart-pic">
+          <h3>Monitorizare tratamente</h3>
+          <p>Urmărește tratamentele și medicamentele în timp real</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 d-flex">
+        <div class="text-center p-4 rounded bg-primary bg-opacity-10 border shadow-sm hover-shadow transition w-100 h-100">
+          <img th:src="@{/images/encrypted.png}" class="img-fluid w-25 mb-3" alt="security-pic">
+          <h3>Date securizate</h3>
+          <p>Protecție maximă pentru informațiile tale medicale</p>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</div>
+</body>
+</html>

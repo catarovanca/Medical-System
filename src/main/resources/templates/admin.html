@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Admin</title>
+
+
+</head>
+<body>
+<div layout:fragment="content" class="p-3 mb-2 bg-primary-subtle text-primary-emphasis">
+    <div class="container">
+        <div class="p-3">
+            <div class="d-flex align-items-center mb-3">
+                <img th:src="@{/images/admin-panel.png}" class="me-3 rounded-circle shadow-sm"
+                     style="width: 50px; height: 50px;" alt="admin-panel">
+                <div class="text-start">
+                    <h1 class="fw-bold mb-1 m-0">Panou Administrare</h1>
+                    <h6 class="text-muted mb-0">Gestionează utilizatorii și sistemul</h6>
+                </div>
+            </div>
+        </div>
+        <div class="container my-2">
+            <div class="row g-2">
+                <div class="row g-3 mb-5">
+                    <!-- 1. Total Doctori -->
+                    <div class="col-lg-3 col-md-6 col-sm-6 col-6 mb-3">
+                        <div class="card rounded-3 shadow-sm border-0 p-3" style="height: 140px;">
+                            <h6 class="d-flex justify-content-between align-items-center fw-semibold small mb-2">
+                                <span>Total Doctori</span>
+                                <img th:src="@{/images/totalDoctors.png}" style="width: 32px; height: 32px;"
+                                     alt="doctors">
+                            </h6>
+                            <span th:text="${totalDoctors}" class="fw-bold fs-3"></span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Total Pacienți -->
+                    <div class="col-lg-3 col-md-6 col-sm-6 col-6 mb-3">
+                        <div class="card rounded-3 shadow-sm border-0 p-3" style="height: 140px;">
+                            <h6 class="d-flex justify-content-between align-items-center fw-semibold small mb-2">
+                                <span>Total Pacienți</span>
+                                <img th:src="@{/images/totalPatients.png}" style="width: 32px; height: 32px;"
+                                     alt="patients">
+                            </h6>
+                            <span th:text="${totalPatients}" class="fw-bold fs-3"></span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Total Utilizatori -->
+                    <div class="col-lg-3 col-md-6 col-sm-6 col-6 mb-3">
+                        <div class="card rounded-3 shadow-sm border-0 p-3" style="height: 140px;">
+                            <h6 class="d-flex justify-content-between align-items-center fw-semibold small mb-2">
+                                <span>Total Utilizatori</span>
+                                <img th:src="@{/images/totalUsers.png}" style="width: 32px; height: 32px;" alt="users">
+                            </h6>
+                            <span th:text="${totalUsers}" class="fw-bold fs-3"></span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Sistem -->
+                    <div class="col-lg-3 col-md-6 col-sm-6 col-6 mb-3">
+                        <div class="card rounded-3 shadow-sm border-0 p-3" style="height: 140px;">
+                            <h6 class="d-flex justify-content-between align-items-center fw-semibold small mb-2">
+                                <span>Sistem</span>
+                                <img th:src="@{/images/settings.png}" style="width: 32px; height: 32px;" alt="system">
+                            </h6>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group w-50" role="group" aria-label="Basic example">
+                    <button type="button" class="btn btn-light btn-sm js--doctor active" aria-current="page">Doctori</button>
+                    <button type="button" class="btn btn-light btn-sm js--users">Utilizatori</button>
+                    <button type="button" class="btn btn-light btn-sm js--settings">Setări</button>
+                </div>
+
+                <!-- Doctori -->
+                <div class="col-12 js--table-doctor mb-3">
+                    <!-- Modal Adaugă Doctor -->
+                    <div class="modal fade" id="addDoctorModal" tabindex="-1" aria-labelledby="addDoctorModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header bg-primary text-white">
+                                    <h5 class="modal-title" id="addDoctorModalLabel">
+                                        <i class="bi bi-plus-circle me-2"></i>Adaugă Doctor Nou
+                                    </h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <form th:action="@{/admin/add-doctor}" method="post">
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label for="nume" class="form-label">Nume Complet *</label>
+                                                <input type="text" class="form-control" id="nume" name="nume" required>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label for="email" class="form-label">Email *</label>
+                                                <input type="email" class="form-control" id="email" name="email" required>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label for="codeDoctor" class="form-label">Code Doctor *</label>
+                                                <input type="text" class="form-control" id="codeDoctor" name="codeDoctor" required>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label for="phoneNumber" class="form-label">Telefon</label>
+                                                <input type="phoneNumber" class="form-control" id="phoneNumber" name="phoneNumber">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="dateOfBirth" class="form-label">Date of Birth</label>
+                                            <input type="date" class="form-control" id="dateOfBirth" name="dateOfBirth">
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                            <i class="bi bi-x-circle me-1"></i>Renunță
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-check-circle me-1"></i>Salvează Doctor
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card rounded-3 shadow-sm border-0 h-100">
+                        <div class="card-body p-3">
+                            <div class="card-header border-0 p-3">
+                                <div class="d-flex justify-content-between align-items-center w-100">
+                                    <h6 class="fs-3 fw-bolder mb-0">Gestionare Doctori</h6>
+                                    <!-- Buton DREAPTA SUS -->
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+                                        <i class="bi bi-plus-circle me-1"></i>Adaugă Doctor
+                                    </button>
+                                </div>
+                                <h6 class="fs-6 text-start fw-light">Adaugă și gestionează conturile medicilor</h6>
+
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                    <tr>
+                                        <th>Nume</th>
+                                        <th>Email</th>
+                                        <th>Cod Doctor</th>
+                                        <th>Telefon</th>
+                                        <th>Data Nașterii</th>
+                                        <th>Status</th>
+                                        <th>Acțiuni</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="doctor : ${usersDoctor}" th:data-doctor-id="${doctor.id}">
+                                        <td th:text="${doctor.name}">Nume doctor</td>
+                                        <td th:text="${doctor.email}">email@exemplu.com</td>
+                                        <td th:text="${doctor.codeDoctor}">DOC-001</td>
+                                        <td th:text="${doctor.phoneNumber}">0712345678</td>
+                                        <td th:text="${doctor.dateOfBirth}">2000-01-01</td>
+                                        <td>
+                                            <span
+                                                    class="js--status text-white px-2 py-1 rounded-2"
+                                                    th:classappend="${doctor.status != 'activ' ? 'bg-primary' : 'bg-success'}"
+                                                    th:text="${doctor.status == 'activ' ? 'Activ' : 'Inactiv'}">
+                                            </span>
+                                        </td>
+                                            <!-- Status toggle -->
+                                        <td>
+                                            <div class="d-flex gap-1" role="group">
+                                                <button type="button"
+                                                        class="js--status-toggle btn btn-outline-success text-dark hover-text-white"
+                                                        th:data-status="${doctor.status}"
+                                                        th:data-id="${doctor.id}"
+                                                        th:text="${doctor.status == 'activ' ? 'Dezactiveaza' : 'Activeaza'}">
+                                                </button>
+                                                <button type="button" class="btn btn-danger btn-sm delete-btn" th:data-id="${doctor.id}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!--                Users-->
+                <div class="js--table-users d-none">
+                    <div class="card rounded-3 shadow-sm border-0 h-100">
+                        <div class="card-body p-3">
+                            <div class="card-header border-0 p-3">
+                                <div class="d-flex justify-content-between align-items-center w-100">
+                                    <h6 class="fs-3 fw-bolder mb-0">Toți Utilizatorii</h6>
+                                </div>
+                                <h6 class="fs-6 text-start fw-light">Vizualizează și gestionează toți utilizatorii sistemului</h6>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                    <tr>
+                                        <th>Nume</th>
+                                        <th>Email</th>
+                                        <th>Rol</th>
+                                        <th>Data înregistrării</th>
+                                        <th>Status</th>
+                                        <th>Acțiuni</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td>Dr. Popescu</td>
+                                        <td>popescu@...</td>
+                                        <td>Medic</td>
+                                        <td>2024-01-15</td>
+                                        <td><span class="badge bg-success">Activ</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">Edit</button>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!--            Settings-->
+            <div class="js--table-settings d-none">
+                <div class="card p-3 rounded-3 mt-2">
+                    <h5 class="card-title fw-bold fs-3">Setări Sistem</h5>
+                    <h6 class="fs-6 text-start fw-light">Configurează setările generale ale platformei</h6>
+
+                    <div class="row">
+                        <!-- Card 1 -->
+                        <div class="col-12 col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body d-flex flex-column m-2">
+                                    <h6 class="card-title fw-bold fs-5">Notificări Email</h6>
+                                    <p class="card-text">Configurează notificările prin email</p>
+                                    <div class="d-grid gap-2 col-12 mx-auto mt-auto mb-2">
+                                        <button type="button" class="border-0 rounded-3 btn-lg px-4 py-2">
+                                            Configurează
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="col-12 col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body d-flex flex-column m-2">
+                                    <h6 class="card-title fw-bold fs-5">Backup Date</h6>
+                                    <p class="card-text">Creează o copie de siguranță</p>
+                                    <div class="d-grid gap-2 col-12 mx-auto mt-auto mb-2">
+                                        <button type="button" class="border-0 rounded-3 btn-lg px-4 py-2">
+                                            Configurează
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="col-12 col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body d-flex flex-column m-2">
+                                    <h6 class="card-title fw-bold fs-5">Jurnal Activitate</h6>
+                                    <p class="card-text">Vizualizează logurile sistemului</p>
+                                    <div class="d-grid gap-2 col-12 mx-auto mt-auto mb-2">
+                                        <button type="button" class="border-0 rounded-3 btn-lg px-4 py-2">
+                                            Vezi jurnal
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4 -->
+                        <div class="col-12 col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body d-flex flex-column m-2">
+                                    <h6 class="card-title fw-bold fs-5">Securitate</h6>
+                                    <p class="card-text">Setări de securitate avansate</p>
+                                    <div class="d-grid gap-2 col-12 mx-auto mt-auto mb-2">
+                                        <button type="button" class="border-0 rounded-3 btn-lg px-4 py-2">
+                                            Configurează
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

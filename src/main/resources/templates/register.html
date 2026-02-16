@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Login</title>
+</head>
+<body>
+<div layout:fragment="content" class="row justify-content-center text-bg-light p-3">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <h2 class="card-title text-center mb-2">Creează cont</h2>
+                <h4 class="text-center small mb-4">Completează datele pentru a crea un cont nou</h4>
+
+
+                <div th:if="${param.error}" class="alert alert-danger mb-4">
+                    Credențiale incorecte!
+                </div>
+
+                <form th:action="@{/register}" method="post">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nume Complet</label>
+                        <input type="name" class="form-control" id="name" name="name" placeholder="Introdu numele complet" required>
+                    </div>
+
+<!--                    <div class="mb-3">-->
+<!--                        <label for="codeDoctor" class="form-label">Cod medic</label>-->
+<!--                        <input type="text" class="form-control" id="codeDoctor" name="codeDoctor" >-->
+<!--                    </div>-->
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="Introdu adresa ta de email" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="dateOfBirth" class="form-label">Data nașterii</label>
+                        <input type="date" class="form-control" id="dateOfBirth" name="dateOfBirth" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phoneNumber" class="form-label">Numar telefon:</label>
+                        <input type="number" class="form-control" id="phoneNumber" name="phoneNumber" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Parolă</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Creează cont</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

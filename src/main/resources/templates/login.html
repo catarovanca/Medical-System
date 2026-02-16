@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Login</title>
+</head>
+<body>
+<div layout:fragment="content" class="row justify-content-center text-bg-light p-3">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow">
+            <div class="card-body p-5">
+                <h2 class="card-title text-center mb-2">Autentificare</h2>
+                <h4 class="text-center small mb-4">Introduceți datele dvs. pentru a accesa platforma</h4>
+
+
+                <div th:if="${param.error}" class="alert alert-danger mb-4">
+                    Credențiale incorecte!
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="username" placeholder="Introdu adresa ta de email" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Parolă</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Intră în cont</button>
+                    <h4 class="text-center small mb-4">
+                        Nu ai cont? Contacteaza un admin sau medicul de familie!
+                    </h4>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

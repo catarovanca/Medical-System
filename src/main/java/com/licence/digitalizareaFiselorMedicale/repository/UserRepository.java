@@ -30,4 +30,7 @@ public interface UserRepository extends JpaRepository<UserModel, Integer> {
     "WHERE r.name = :roleName", nativeQuery = true)
     List<UserModel> getUsersByRoleName(@Param("roleName") String roleName);
 
+    @Query(value = "SELECT users.* FROM users " +
+            "JOIN role ON users.role_id = role.id" , nativeQuery = true)
+    List<UserModel> getUsers();
 }

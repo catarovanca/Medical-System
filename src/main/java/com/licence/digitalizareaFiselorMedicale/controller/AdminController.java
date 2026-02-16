@@ -34,7 +34,8 @@ public class AdminController {
         model.addAttribute("totalDoctors", userRepository.getTotalUsersByRoleName(RoleEnum.DOCTOR.getRoleName()));
         model.addAttribute("totalPatients", userRepository.getTotalUsersByRoleName(RoleEnum.PATIENT.getRoleName()));
         model.addAttribute("totalUsers", userRepository.getTotalUsers(RoleEnum.ADMIN.toString()));
-        model.addAttribute("usersDoctor",userRepository.getUsersByRoleName(RoleEnum.DOCTOR.getRoleName()));
+        model.addAttribute("usersDoctor", userRepository.getUsersByRoleName(RoleEnum.DOCTOR.getRoleName()));
+        model.addAttribute("allUsers", userRepository.getUsers());
         return "admin";
     }
 
@@ -76,17 +77,17 @@ public class AdminController {
     }
 
 
-    @PostMapping("/admin/toggle-doctor-status/{id}")
-    public ResponseEntity<Map<String, Object>> toggleDoctorStatus(@PathVariable int id, @RequestBody Map<String, String> body) {
+    @PostMapping("/admin/toggle-user-status/{id}")
+    public ResponseEntity<Map<String, Object>> toggleUserStatus(@PathVariable int id, @RequestBody Map<String, String> body) {
         try {
-            UserModel doctor = userRepository.findById(id).orElse(null);
-            if (doctor == null || !"Doctor".equals(doctor.getRole().getName())) {
+            UserModel user = userRepository.findById(id).orElse(null);
+            if (user == null || RoleEnum.ADMIN.getRoleName().equals(user.getRole().getName())) { //daca userul ii gol sau ii admin sa nu ii schimbe statusul
                 return ResponseEntity.badRequest().build();
             }
 
             String newStatus = body.get("status");
-            doctor.setStatus(newStatus);
-            userRepository.save(doctor);
+            user.setStatus(newStatus);
+            userRepository.save(user);
 
             return ResponseEntity.ok(Map.of("success", true));
         } catch (Exception e) {
@@ -94,15 +95,15 @@ public class AdminController {
         }
     }
 
-    @DeleteMapping("/admin/deleteDoctor/{id}")
-    public ResponseEntity<Map<String, Object>> deleteDoctor(@PathVariable int id) {
+    @DeleteMapping("/admin/deleteUser/{id}")
+    public ResponseEntity<Map<String, Object>> deleteUser(@PathVariable int id) {
         try {
-            UserModel doctor = userRepository.findById(id).orElse(null);
-            if (doctor == null || !"Doctor".equals(doctor.getRole().getName())) {
-                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Doctor nu există"));
+            UserModel user = userRepository.findById(id).orElse(null);
+            if (user == null || RoleEnum.ADMIN.equals(user.getRole().getName())) {
+                return ResponseEntity.badRequest().body(Map.of("success", false, "message", "User nu există"));
             }
 
-            userRepository.delete(doctor);
+            userRepository.delete(user);
             return ResponseEntity.ok(Map.of("success", true));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body(Map.of("success", false));

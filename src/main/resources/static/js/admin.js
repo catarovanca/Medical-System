@@ -41,7 +41,7 @@ $(document).ready(function() {
         const newStatus = currentStatus === 'activ' ? 'inactiv' : 'activ';
 
         $.ajax({
-            url: `/admin/toggle-doctor-status/${doctorId}`,
+            url: `/admin/toggle-user-status/${doctorId}`,
             method: 'POST',
             contentType: 'application/json',
             data: JSON.stringify({ status: newStatus }),
@@ -74,16 +74,16 @@ $(document).ready(function() {
 
     // Delete doctor (NOU - cu jQuery & event delegation)
     body.on("click", ".delete-btn", function() {
-        if (confirm('Sigur ștergi acest doctor?')) {
-            const doctorId = $(this).data("id");
+        if (confirm('Sigur ștergi acest user?')) {
+            const userId = $(this).data("id");
 
             $.ajax({
-                url: `/admin/deleteDoctor/${doctorId}`,
+                url: `/admin/deleteUser/${userId}`,
                 method: 'DELETE',
                 success: function(data) {
                     if (data.success) {
                         // Elimină rândul din tabel (fără reload)
-                        $(`tr[data-doctor-id="${doctorId}"]`).fadeOut(300, function() {
+                        $(`tr[data-user-id="${userId}"]`).fadeOut(300, function() {
                             $(this).remove();
                         });
                     }

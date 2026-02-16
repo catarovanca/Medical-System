@@ -215,16 +215,34 @@
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    <tr>
-                                        <td>Dr. Popescu</td>
-                                        <td>popescu@...</td>
-                                        <td>Medic</td>
-                                        <td>2024-01-15</td>
-                                        <td><span class="badge bg-success">Activ</span></td>
+                                    <tr th:each="user : ${allUsers}" th:data-user-id="${user.id}">
+                                        <td th:text="${user.name}">Nume</td>
+                                        <td th:text="${user.email}">email@exemplu.com</td>
+                                        <td th:text="${user.role.name}">Patient/Doctor</td>
+                                        <td th:text="${user.created}"></td>
                                         <td>
-                                            <button class="btn btn-sm btn-outline-primary">Edit</button>
+                                            <span
+                                                    class="js--status text-white px-2 py-1 rounded-2"
+                                                    th:classappend="${user.status != 'activ' ? 'bg-primary' : 'bg-success'}"
+                                                    th:text="${user.status == 'activ' ? 'Activ' : 'Inactiv'}">
+                                            </span>
+                                        </td>
+                                        <!-- Status toggle -->
+                                        <td>
+                                            <div class="d-flex gap-1" role="group">
+                                                <button type="button"
+                                                        class="js--status-toggle btn btn-outline-success text-dark hover-text-white"
+                                                        th:data-status="${user.status}"
+                                                        th:data-id="${user.id}"
+                                                        th:text="${user.status == 'activ' ? 'Dezactiveaza' : 'Activeaza'}">
+                                                </button>
+                                                <button type="button" class="btn btn-danger btn-sm delete-btn" th:data-id="${user.id}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
+
                                     </tbody>
                                 </table>
                             </div>

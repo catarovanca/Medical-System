@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Doctor</title>
+</head>
+<body>
+<div layout:fragment="content" class="p-3 mb-2 bg-primary-subtle text-primary-emphasis">
+    <div class="container">
+        <!-- HEADER cu butonul SUS DREAPTA -->
+        <div class="p-3">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="d-flex align-items-center">
+                    <img th:src="@{/images/admin-panel.png}" class="me-3 rounded-circle shadow-sm"
+                         style="width: 50px; height: 50px;" alt="admin-panel">
+                    <div>
+                        <h1 class="fw-bold mb-1 m-0">Dashboard Medic</h1>
+                        <h6 class="text-muted mb-0">Lista pacienților tăi</h6>
+                    </div>
+                </div>
+
+                <!-- BUTONUL SUS DREAPTA -->
+                <button type="button" class="btn btn-primary px-4 py-2 fw-semibold shadow-sm"
+                        data-bs-toggle="modal" data-bs-target="#addPatientModal">
+                    <i class="bi bi-plus-circle me-2"></i>Adaugă pacient nou
+                </button>
+            </div>
+        </div>
+
+        <div class="modal fade" id="addPatientModal" tabindex="-1" aria-labelledby="addPatientModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title fw-bold" id="addPatientModalLabel">
+                            <i class="bi bi-plus-circle me-2"></i>Adaugă Pacient Nou
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form th:action="@{/doctor/add-patient}" method="post">
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="nume" class="form-label fw-semibold">Nume Complet <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="nume" name="nume" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" id="email" name="email" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="phoneNumber" class="form-label fw-semibold">Telefon</label>
+                                    <input type="tel" class="form-control" id="phoneNumber" name="phoneNumber" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="dateOfBirth" class="form-label fw-semibold">Data naștere</label>
+                                    <input type="date" class="form-control" id="dateOfBirth" name="dateOfBirth" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="bi bi-x-circle me-1"></i>Renunță
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>Salvează pacient
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 mb-4">
+            <div th:each="patient : ${allPatients}" class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100" style="background: #f8f9fa;">
+                    <div class="position-relative">
+                        <!-- Nume mare -->
+                        <div class="card-body pt-3 pb-1 px-2">
+                            <h5 class="fw-bold mb-2 lh-sm" th:text="${patient.name}" style="font-size: 1.25rem;">
+                                Maria Ionescu
+                            </h5>
+
+                            <!-- Telefon cu icon -->
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="bi bi-telephone-fill text-success me-2 fs-6"></i>
+                                <span class="fw-medium" th:text="'0' + ${patient.phoneNumber}" style="font-size: 0.95rem;">
+                                    0761334879
+                                </span>
+                            </div>
+
+                            <!-- Data naștere -->
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="bi bi-calendar3 text-muted me-2 fs-6"></i>
+                                <small class="text-muted fw-medium" th:text="${#temporals.format(patient.dateOfBirth, 'dd.MM.yyyy')}">
+                                    15.03.1990
+                                </small>
+                            </div>
+
+                            <!-- Email mic jos -->
+                            <div class="mb-4">
+                                <small class="text-muted fw-normal" th:text="${patient.email}">
+                                    maria.ionescu@gmail.com
+                                </small>
+                            </div>
+
+                            <!-- Status badge mare -->
+                            <div class="d-inline-flex mb-3">
+                                <span class="badge bg-success px-3 py-2 rounded-pill fw-semibold" style="font-size: 0.85rem;"
+                                      th:text="${patient.status == 'activ' ? 'Activ' : 'Inactiv'}">
+                                    Activ
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buton jos dreapta -->
+                    <div class="p-2 pt-0 px-3">
+                        <button class="btn btn-primary w-100 rounded-pill py-2 fw-semibold js--view-patient"
+                                th:data-patient-id="${patient.id}">
+                            <i class="bi bi-eye me-2"></i>Deschide fișa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

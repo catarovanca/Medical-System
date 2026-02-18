@@ -8,12 +8,11 @@
   <title layout:title-pattern="$LAYOUT_TITLE() - My App">Digitalizarea fiselor medicale</title>
 
   <!-- Bootstrap CSS din WebJars -->
-  <!-- Bootstrap CSS -->
   <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/dist/css/bootstrap.min.css}">
   <!-- Bootstrap Icons opțional -->
   <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.2/dist/css/bootstrap-icons.css}">
 
-  <!-- Bootstrap 5.3.3 CDN - funcționează garantat -->
+  <!-- Bootstrap 5.3.3 CDN -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
@@ -43,13 +42,11 @@
 
     <div class="collapse navbar-collapse" id="mainNavbar">
       <ul class="navbar-nav ms-auto">
-        <!-- LOGAT -->
           <!-- LOGAT -->
           <li sec:authorize="isAuthenticated()" class="nav-item d-flex align-items-center">
     <span class="navbar-text me-2">
         Bună, <strong th:text="${#authentication.principal.fullName}">User</strong>
     </span>
-
               <!-- ADMIN - NUMAI lângă numele adminului
               sa verific rolul-->
               <a th:href="@{/admin}"
@@ -57,7 +54,7 @@
                  class="btn btn-outline-danger btn-sm me-2">Admin Panel</a>
 
               <!-- DOCTOR -->
-              <a th:href="@{/doctor/dashboard}"
+              <a th:href="@{/doctor}"
                  sec:authorize="hasAuthority('ROLE_Doctor')"
                  class="btn btn-outline-primary btn-sm me-2">Doctor</a>
 
@@ -83,14 +80,6 @@
   </div>
 </nav>
 
-<!--<li sec:authorize="isAuthenticated()" class="nav-item">-->
-<!--    <div class="navbar-text p-2 bg-light rounded">-->
-<!--        <strong>TOATE DATELE:</strong>-->
-<!--        <pre sec:authentication="principal" style="font-size: 12px; white-space: pre-wrap;"></pre>-->
-<!--    </div>-->
-<!--</li>-->
-
-
 <!-- Conținutul paginilor tale -->
 <div layout:fragment="content">
   <!-- Aici intră conținutul din login.html, home.html etc. -->
@@ -98,7 +87,6 @@
 
 
 <!-- Bootstrap JS din WebJars -->
-<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
 <!-- jQuery AL DOILEA -->

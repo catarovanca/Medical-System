@@ -1,7 +1,6 @@
 package com.licence.digitalizareaFiselorMedicale.entity;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.ColumnDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;

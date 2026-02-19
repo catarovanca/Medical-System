@@ -33,11 +33,16 @@ public class DoctorController {
 
     @GetMapping("/doctor")
     public String doctor(Model model, @AuthenticationPrincipal CustomUserDetails user) {
+        // Pregatim datele pe care dorim sa le transmitem spre HTML
         int doctorId = userRepository.findByEmail(user.getUsername()).get().getId();  // username = email
         List<UserModel> pacienti = userRepository.getPatients(doctorId);
 
         System.out.println("pacientii: "+pacienti.size());
+
+        //transmitem date spre HTML
         model.addAttribute("allPatients", pacienti);
+
+        //ii spunem ce HTML sa ne afiseze
         return "doctor";
     }
 

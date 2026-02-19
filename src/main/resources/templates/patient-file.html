@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Patient Files</title>
+</head>
+<body>
+<div layout:fragment="content" class="p-3 mb-2 bg-primary-subtle text-primary-emphasis">
+    <div class="container">
+<!--        Buton de inapoi spre lista de pacienti-->
+        <a href="/doctor" class="btn btn-primary rounded-pill px-4">
+            <i class="bi bi-arrow-left me-2"></i>
+            Înapoi la lista de pacienți
+        </a>
+
+        <div class="d-flex justify-content-between">
+            <h1 class="fs-2 fw-bold mb-0 mt-3" th:text="${patient.name}" style="font-size: 1.25rem;">
+                Maria Ionescu
+            </h1>
+            <!-- BUTONUL SUS DREAPTA -->
+            <button type="button" class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm"
+                    data-bs-toggle="modal" data-bs-target="#addPatientModal">
+                <i class="bi bi-plus-circle me-2"></i>Adaugă în fișă
+            </button>
+        </div>
+        <div>
+            <small class="text-muted fw-normal" th:text="${patient.email}">
+                maria.ionescu@gmail.com
+            </small>
+            <i class="bi bi-dot"></i>
+            <small class="fw-normal" th:text="'0' + ${patient.phoneNumber}">
+                                    0761334879
+            </small>
+        </div>
+        <div class="d-flex justify-content-start">
+            <small class="fw-normal">
+                Data nașterii:
+            </small>
+            <small class="text-muted fw-medium" th:text="${#temporals.format(patient.dateOfBirth, 'dd.MM.yyyy')}">
+                15.03.1990
+            </small>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

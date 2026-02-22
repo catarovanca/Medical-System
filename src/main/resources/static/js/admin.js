@@ -1,10 +1,10 @@
-// admin-tabs.js - Versiune completă și corectă
+// admin-tabs.js
 $(document).ready(function() {
     console.log('Admin tabs & actions loaded');
 
     var body = $("body");
 
-    // Utilizatori tabs (codul tău existent - OK)
+    // Utilizatori tabs
     body.on("click", ".js--users", function() {
         $(".js--table-users").removeClass("d-none");
         $(".js--table-doctor").addClass("d-none");
@@ -13,7 +13,7 @@ $(document).ready(function() {
         $(".js--users").addClass("active");
     });
 
-    // Doctori tabs (codul tău existent - OK)
+    // Doctori tabs
     body.on("click", ".js--doctor", function() {
         $(".js--table-users").addClass("d-none");
         $(".js--table-doctor").removeClass("d-none");
@@ -22,7 +22,7 @@ $(document).ready(function() {
         $(".js--doctor").addClass("active");
     });
 
-    // Settings tabs (codul tău existent - OK)
+    // Settings tabs
     body.on("click", ".js--settings", function() {
         $(".js--table-users").addClass("d-none");
         $(".js--table-doctor").addClass("d-none");
@@ -31,7 +31,7 @@ $(document).ready(function() {
         $(".js--settings").addClass("active");
     });
 
-    // Toggle status doctori (NOU - cu jQuery & event delegation)
+    // Toggle status doctori (cu jQuery & event delegation)
     body.on("click", ".js--status-toggle", function() {
         const $btn = $(this);
         const $row = $btn.closest("tr");
@@ -72,7 +72,7 @@ $(document).ready(function() {
         });
     });
 
-    // Delete doctor (NOU - cu jQuery & event delegation)
+    // Delete doctor (cu jQuery & event delegation)
     body.on("click", ".delete-btn", function() {
         if (confirm('Sigur ștergi acest user?')) {
             const userId = $(this).data("id");

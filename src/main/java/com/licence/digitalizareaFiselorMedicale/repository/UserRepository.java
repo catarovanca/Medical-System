@@ -37,4 +37,9 @@ public interface UserRepository extends JpaRepository<UserModel, Integer> {
     @Query(value = "SELECT * FROM users " +
             "WHERE doctor_id= :doctorID", nativeQuery = true)
     List<UserModel> getPatients(@Param("doctorID") int doctorID);
+
+    @Query(value = "SELECT * FROM users " +
+            "WHERE id= :id", nativeQuery = true)
+    UserModel getUserById(@Param("id") int id);
+
 }

@@ -25,3 +25,30 @@ $(document).ready(function() {
     });
 
 });
+
+
+    function toggleEdit(button) {
+
+        const fields = document.querySelectorAll(".editable-field");
+
+        const isDisabled = fields[0].disabled;
+
+
+        if (isDisabled) {
+            button.innerText = "Salvează";
+            button.classList.remove("btn-primary");
+            button.classList.add("btn-success");
+        } else{
+            document.getElementById("form-medicalhistory").submit();
+            buttontton.innerText = "Editează";
+            button.classList.remove("btn-success");
+            button.classList.add("btn-primary");
+        }
+
+         fields.forEach(field => {
+                    field.disabled = !isDisabled;
+                    field.style.resize = isDisabled ? "vertical" : "none";
+                });
+
+    }
+

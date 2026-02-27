@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html layout:decorate="~{layout}"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      layout:decorate="~{layout}">
+      xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Patient Files</title>
 </head>
 <body>
-<div layout:fragment="content" class="p-3 mb-2 bg-primary-subtle text-primary-emphasis">
+<div class="p-3 mb-2 bg-primary-subtle text-primary-emphasis" layout:fragment="content">
     <div class="container">
-<!--        Buton de inapoi spre lista de pacienti-->
-        <a href="/doctor" class="btn btn-primary rounded-pill px-4">
+        <!--        Buton de inapoi spre lista de pacienti-->
+        <a class="btn btn-primary rounded-pill px-4" href="/doctor">
             <i class="bi bi-arrow-left me-2"></i>
             Înapoi la lista de pacienți
         </a>
 
         <div class="d-flex justify-content-between">
-            <h1 class="fs-2 fw-bold mb-0 mt-3" th:text="${patient.name}" style="font-size: 1.25rem;">
+            <h1 class="fs-2 fw-bold mb-0 mt-3" style="font-size: 1.25rem;" th:text="${patient.name}">
                 Maria Ionescu
             </h1>
-<!--            &lt;!&ndash; BUTONUL SUS DREAPTA &ndash;&gt;-->
-<!--            <button type="button" class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm"-->
-<!--                    data-bs-toggle="modal" data-bs-target="#addPatientModal">-->
-<!--                <i class="bi bi-plus-circle me-2"></i>Adaugă în fișă-->
-<!--            </button>-->
+            <!--            &lt;!&ndash; BUTONUL SUS DREAPTA &ndash;&gt;-->
+            <!--            <button type="button" class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm"-->
+            <!--                    data-bs-toggle="modal" data-bs-target="#addPatientModal">-->
+            <!--                <i class="bi bi-plus-circle me-2"></i>Adaugă în fișă-->
+            <!--            </button>-->
         </div>
         <div>
             <small class="text-muted fw-normal" th:text="${patient.email}">
@@ -30,7 +30,7 @@
             </small>
             <i class="bi bi-dot"></i>
             <small class="fw-normal" th:text="'0' + ${patient.phoneNumber}">
-                                    0761334879
+                0761334879
             </small>
         </div>
         <div class="d-flex justify-content-start">
@@ -42,23 +42,26 @@
             </small>
         </div>
 
-<!--        Buttons-group-->
+        <!--        Buttons-group-->
         <div class="btn-group w-100 mt-5" role="group">
-            <button type="button" class="btn btn-light d-flex align-items-center justify-content-center gap-2 js--medicalhistory active">
+            <button class="btn btn-light d-flex align-items-center justify-content-center gap-2 js--medicalhistory active"
+                    type="button">
                 <i class="bi bi-suit-heart"></i>
                 Istoric medical
             </button>
-            <button type="button" class="btn btn-light d-flex align-items-center justify-content-center gap-2 js--consultation">
+            <button class="btn btn-light d-flex align-items-center justify-content-center gap-2 js--consultation"
+                    type="button">
                 🩺
                 Consultații
             </button>
-            <button type="button" class="btn btn-light d-flex align-items-center justify-content-center gap-2 js--prescription">
+            <button class="btn btn-light d-flex align-items-center justify-content-center gap-2 js--prescription"
+                    type="button">
                 <i class="bi bi-capsule"></i>
                 Prescripții
             </button>
         </div>
 
-<!--        Istoric medical-->
+        <!--        Istoric medical-->
         <div class="js--table-medicalhistory">
             <div class="card mt-3 ">
                 <div class="card-body">
@@ -66,9 +69,10 @@
                         <h1>
                             📜 Istoric Medical
                         </h1>
-                        <button type="button" class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm">
+                        <button class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm" onclick="toggleEdit(this)"
+                                type="button">
                             <i class="bi bi-pencil-square"></i>
-                            Editează
+                            <span>Editează</span>
                         </button>
                     </div>
                     <div>
@@ -76,24 +80,118 @@
                             Istoricul medical complet al pacientului
                         </h6>
                     </div>
+
+                    <div class="mt-5">
+                        <form action="/patient-medicalhistory" id="form-medicalhistory" method="POST">
+                            <input name="patientId" th:value="${patient.id}" type="hidden">
+                            <div class="mb-3">
+                                <label class="form-label">Boli cronice</label>
+                                <textarea class="form-control editable-field"
+                                          disabled
+                                          name="chronic_disease"
+                                          placeholder="Necompletat"
+                                          rows="1"
+                                          style="resize: none;"
+                                          th:text="${medicalHistory.chronic_disease}"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Intervenții chirurgicale anterioare</label>
+                                <textarea class="form-control editable-field"
+                                          disabled
+                                          name="surgeries"
+                                          placeholder="Necompletat"
+                                          rows="1"
+                                          style="resize: none;"
+                                          th:text="${medicalHistory.surgeries}"
+                                ></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Internări anterioare</label>
+                                <textarea class="form-control editable-field"
+                                          disabled
+                                          name="hospitalizations"
+                                          placeholder="Necompletat"
+                                          rows="1"
+                                          style="resize: none;"
+                                          th:text="${medicalHistory.hospitalizations}"
+                                ></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Alergii</label>
+                                <textarea class="form-control editable-field"
+                                          disabled
+                                          name="allergies"
+                                          placeholder="Necompletat"
+                                          rows="1"
+                                          style="resize: none;"
+                                          th:text="${medicalHistory.allergies}"
+                                ></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Medicamente administrate in prezent</label>
+                                <textarea class="form-control editable-field"
+                                          disabled
+                                          name="current_medications"
+                                          placeholder="Necompletat"
+                                          rows="1"
+                                          style="resize: none;"
+                                          th:text="${medicalHistory.current_medications}"
+                                ></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Vaccinări</label>
+                                <textarea class="form-control editable-field"
+                                          disabled
+                                          name="vaccinations"
+                                          placeholder="Necompletat"
+                                          rows="1"
+                                          style="resize: none;"
+                                          th:text="${medicalHistory.vaccinations}"
+                                ></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Observații generale</label>
+                                <textarea class="form-control editable-field"
+                                          disabled
+                                          name="other_notes"
+                                          placeholder="Necompletat"
+                                          rows="1"
+                                          style="resize: none;"
+                                          th:text="${medicalHistory.other_notes}"
+                                ></textarea>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
 
-<!--        Consultatii-->
+        <!--        Consultatii-->
         <div class="js--table-consultation d-none">
-            <div class="card">
-                <div class="card-body">
-                    This is some text within a card body.
+            <div class="card mt-3">
+                <div class="d-flex justify-content-between">
+                    <h1>
+                        🩺 Consultații
+                    </h1>
+                    <button class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm" type="button">
+                        <i class="bi bi-plus"></i>
+                        Adaugă consultație
+                    </button>
                 </div>
             </div>
         </div>
 
-<!--        Prescriptii-->
+        <!--        Prescriptii-->
         <div class="js--table-prescription d-none">
-            <div class="card">
-                <div class="card-body">
-                    This is some text
+            <div class="card mt-3">
+                <div class="d-flex justify-content-between">
+                    <h1>
+                        💊 Prescripții Medicale
+                    </h1>
+                    <button class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm" type="button">
+                        <i class="bi bi-plus"></i>
+                        Adaugă prescripție
+                    </button>
                 </div>
             </div>
         </div>

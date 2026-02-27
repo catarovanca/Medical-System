@@ -1,11 +1,11 @@
 package com.licence.digitalizareaFiselorMedicale.controller;
 
 
+import com.licence.digitalizareaFiselorMedicale.entity.ConsultationModel;
 import com.licence.digitalizareaFiselorMedicale.entity.MedicalHistoryModel;
+import com.licence.digitalizareaFiselorMedicale.repository.ConsultationRepository;
 import com.licence.digitalizareaFiselorMedicale.repository.MedicalHistoryRepository;
-import com.licence.digitalizareaFiselorMedicale.security.CustomUserDetails;
-import org.aspectj.lang.annotation.DeclareWarning;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.ui.Model;
 import com.licence.digitalizareaFiselorMedicale.entity.UserModel;
 import com.licence.digitalizareaFiselorMedicale.repository.UserRepository;
@@ -15,8 +15,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Optional;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 @Controller
 public class PatientController {
@@ -27,12 +30,17 @@ public class PatientController {
     @Autowired
     MedicalHistoryRepository medicalHistoryRepository;
 
+    @Autowired
+    ConsultationRepository consultationRepository;
+
     @GetMapping("/patient-file/{id}")
     public String patientFile(@PathVariable int id, Model model) {
         UserModel patient = userRepository.findById(id).get();
         MedicalHistoryModel medicalHistory = medicalHistoryRepository.getMedicalHistoryByPatientId(id);
+        List<ConsultationModel> consultation = consultationRepository.getConsultationByPatientId(id);
         model.addAttribute("patient", patient);
         model.addAttribute("medicalHistory" ,medicalHistory);
+        model.addAttribute("consultations" , consultation);
         return "patient-file";
     }
 
@@ -47,11 +55,7 @@ public class PatientController {
                                         @RequestParam(required = false, defaultValue = "") String current_medications,
                                         @RequestParam(required = false, defaultValue = "") String vaccinations,
                                         @RequestParam(required = false, defaultValue = "") String other_notes) {
-        System.out.println("Merge");
-
-        System.out.println(chronic_disease);
         UserModel patient = userRepository.getUserById(patientId);
-
         MedicalHistoryModel medicalHistory = medicalHistoryRepository.getMedicalHistoryByPatientId(patientId);
 
         if(medicalHistory == null){
@@ -82,6 +86,70 @@ public class PatientController {
         }
 
         // Redirect către GET-ul paginii pacientului (PRG pattern)
+        return "redirect:/patient-file/" + patientId;
+    }
+
+    @PostMapping("/patient/add-consultation")
+    public String addConsultation(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate consultationDate,
+            @RequestParam int doctor_id,
+            @RequestParam(required = false, defaultValue = "") String consultation_reason,
+            @RequestParam(required = false, defaultValue = "") String symptoms,
+            @RequestParam(required = false, defaultValue = "") String diagnosis,
+            @RequestParam(required = false, defaultValue = "") String recomendation,
+            @RequestParam(required = false, defaultValue = "") String treatment,
+            @RequestParam int patientId,  // ID pacient din sesiune sau hidden field
+            RedirectAttributes redirectAttributes) {
+
+//         1. Verifică dacă consultația există deja pentru data asta
+//         if (consultationRepository.existsByPatientIdAndDate(patientId, consultation_date)) {
+//             redirectAttributes.addFlashAttribute("errorMessage", "Consultație deja înregistrată!");
+//             return "redirect:/patient-file/" + patientId;
+//         }
+
+        // 2. Creează consultația
+        UserModel doctor = userRepository.getUserById(doctor_id);
+        UserModel patient = userRepository.getUserById(patientId);
+        ConsultationModel consultation = new ConsultationModel();
+        consultation.setConsultationDate(consultationDate);
+        consultation.setDoctor(doctor);
+        consultation.setConsultation_reason(consultation_reason);
+        consultation.setSymptoms(symptoms);
+        consultation.setDiagnosis(diagnosis);
+        consultation.setRecomendation(recomendation);
+        consultation.setTreatment(treatment);
+        consultation.setPatient(patient);
+
+        // 3. Salvează
+        consultationRepository.save(consultation);
+
+        return "redirect:/patient-file/" + patientId;  // înapoi la pagina pacientului
+    }
+
+
+    @PostMapping("/patient/update-consultation")
+    public String updateConsultation(
+//            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate consultationDate,
+                                     @RequestParam(required = false, defaultValue = "") String consultation_reason,
+                                     @RequestParam(required = false, defaultValue = "") String symptoms,
+                                     @RequestParam(required = false, defaultValue = "") String diagnosis,
+                                     @RequestParam(required = false, defaultValue = "") String recomendation,
+                                     @RequestParam(required = false, defaultValue = "") String treatment,
+                                     @RequestParam int patientId,
+                                     @RequestParam int consultationId){
+
+        //iau din baza de date id-ul consultului
+        ConsultationModel consult = consultationRepository.getConsultationByConsultationId(consultationId);
+        UserModel patient = userRepository.getUserById(patientId);
+        consult.setConsultation_reason(consultation_reason);
+        consult.setSymptoms(symptoms);
+        consult.setDiagnosis(diagnosis);
+        consult.setRecomendation(recomendation);
+        consult.setTreatment(treatment);
+//        consult.setConsultationDate(consultationDate);
+
+        consultationRepository.save(consult);
+
         return "redirect:/patient-file/" + patientId;
     }
 }

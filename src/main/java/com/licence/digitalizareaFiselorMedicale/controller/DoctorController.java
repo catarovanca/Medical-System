@@ -82,5 +82,4 @@ public class DoctorController {
                 "Pacient " + nume + " a fost adăugat cu succes!");
         return "redirect:/doctor";
     }
-
 }

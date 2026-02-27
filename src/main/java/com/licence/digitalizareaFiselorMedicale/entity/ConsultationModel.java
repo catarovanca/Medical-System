@@ -2,6 +2,7 @@ package com.licence.digitalizareaFiselorMedicale.entity;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 @Entity
@@ -11,15 +12,20 @@ public class ConsultationModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-    private Date consultationDate;
+    private LocalDate consultationDate;
     private String symptoms;
     private String diagnosis;
     private String treatment;
     private String recomendation;
+    private String consultation_reason;
 
     @ManyToOne
     @JoinColumn(name = "patient_id", nullable = false)
     private UserModel patient;
+
+    @ManyToOne
+    @JoinColumn(name = "doctor_id", nullable = false)
+    private UserModel doctor;
 
     public int getId() {
         return id;
@@ -29,11 +35,11 @@ public class ConsultationModel {
         this.id = id;
     }
 
-    public Date getConsultationDate() {
+    public LocalDate getConsultationDate() {
         return consultationDate;
     }
 
-    public void setConsultationDate(Date consultationDate) {
+    public void setConsultationDate(LocalDate consultationDate) {
         this.consultationDate = consultationDate;
     }
 
@@ -75,5 +81,21 @@ public class ConsultationModel {
 
     public void setPatient(UserModel patient) {
         this.patient = patient;
+    }
+
+    public String getConsultation_reason() {
+        return consultation_reason;
+    }
+
+    public void setConsultation_reason(String consultation_reason) {
+        this.consultation_reason = consultation_reason;
+    }
+
+    public UserModel getDoctor() {
+        return doctor;
+    }
+
+    public void setDoctor(UserModel doctor) {
+        this.doctor = doctor;
     }
 }

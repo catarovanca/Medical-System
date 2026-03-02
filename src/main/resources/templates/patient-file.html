@@ -216,7 +216,9 @@
                                             th:attr="data-consultation-date=${#temporals.format(consultation.consultationDate, 'yyyy-MM-dd')}">
                                         <i class="bi bi-pencil"></i>
                                     </button>
-                                    <button class="btn btn-outline-danger btn-sm">
+                                    <button class="btn btn-outline-danger btn-sm delete-consult"
+                                            th:attr="data-id=${consultation.id}"
+                                            type="button">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>

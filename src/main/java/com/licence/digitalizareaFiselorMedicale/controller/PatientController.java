@@ -6,20 +6,22 @@ import com.licence.digitalizareaFiselorMedicale.entity.MedicalHistoryModel;
 import com.licence.digitalizareaFiselorMedicale.repository.ConsultationRepository;
 import com.licence.digitalizareaFiselorMedicale.repository.MedicalHistoryRepository;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import com.licence.digitalizareaFiselorMedicale.entity.UserModel;
 import com.licence.digitalizareaFiselorMedicale.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Controller
 public class PatientController {
@@ -152,4 +154,32 @@ public class PatientController {
 
         return "redirect:/patient-file/" + patientId + "?tab=consultation";
     }
+
+    @DeleteMapping("/patient-file/deleteConsultation/{id}")
+    public ResponseEntity<Map<String, Object>> deleteConsultation(@PathVariable int id) {
+        try {
+            // Verific daca exista consultatia
+            Optional<ConsultationModel> consultationOpt = consultationRepository.findById(id);
+            if (consultationOpt.isEmpty()) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("message", "Consultația nu există!");
+                return ResponseEntity.badRequest().body(response);
+            }
+
+            consultationRepository.deleteById(id);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Consultație ștearsă cu succes!");
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Eroare la ștergere: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+    }
+
 }

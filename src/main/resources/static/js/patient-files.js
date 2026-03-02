@@ -66,6 +66,42 @@ $(document).ready(function() {
             $("#consultDate").val(dateValue);
             console.log('Input value after set:', $("#consultDate").val());
  });
+
+             body.on("click", ".delete-consult", function() {
+                 const $button = $(this);
+                 const consultationId = parseInt($button.data("id"));
+
+                 console.log('Șterg ID:', consultationId);
+
+                 if (!confirm("Ești sigur? Consultația va fi ștearsă permanent!")) {
+                     return;
+                 }
+
+                 $.ajax({
+                     url: `/patient-file/deleteConsultation/${consultationId}`,
+                     type: 'DELETE',
+                     success: function(response) {
+                         console.log('Răspuns ștergere:', response);
+
+                         if (response.success) {
+                             const $card = $button.closest('.card.border.border-start-0.rounded-3.shadow-sm.position-relative.mb-5');
+                             $card.fadeOut(400, function() {
+                                 $card.remove();  // Dispare consultatia fara refresh la pagina
+                             });
+
+                             // Mesaj success
+                             alert(response.message);
+                         } else {
+                             alert('Eroare: ' + response.message);
+                         }
+                     },
+                     error: function(xhr) {
+                         console.error('Eroare AJAX:', xhr);
+                         alert('Eroare server: ' + (xhr.responseJSON?.message || 'Încearcă din nou'));
+                     }
+                 });
+             });
+
 });
 
 
@@ -87,4 +123,3 @@ $(document).ready(function() {
                     field.style.resize = isDisabled ? "vertical" : "none";
                 });
     }
-

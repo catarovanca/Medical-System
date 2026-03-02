@@ -123,13 +123,13 @@ public class PatientController {
         // 3. Salvează
         consultationRepository.save(consultation);
 
-        return "redirect:/patient-file/" + patientId;  // înapoi la pagina pacientului
+        return "redirect:/patient-file/" + patientId + "?tab=consultation";  // înapoi la pagina pacientului
     }
 
 
     @PostMapping("/patient/update-consultation")
     public String updateConsultation(
-//            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate consultationDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate consultationDate,
                                      @RequestParam(required = false, defaultValue = "") String consultation_reason,
                                      @RequestParam(required = false, defaultValue = "") String symptoms,
                                      @RequestParam(required = false, defaultValue = "") String diagnosis,
@@ -146,10 +146,10 @@ public class PatientController {
         consult.setDiagnosis(diagnosis);
         consult.setRecomendation(recomendation);
         consult.setTreatment(treatment);
-//        consult.setConsultationDate(consultationDate);
+        consult.setConsultationDate(consultationDate);
 
         consultationRepository.save(consult);
 
-        return "redirect:/patient-file/" + patientId;
+        return "redirect:/patient-file/" + patientId + "?tab=consultation";
     }
 }

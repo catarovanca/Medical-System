@@ -213,7 +213,7 @@
                                             th:data-diagnosis="${consultation.diagnosis}"
                                             th:data-recomendation="${consultation.recomendation}"
                                             th:data-treatment="${consultation.treatment}"
-                                            th:data-consultationDate="${#temporals.format(consultation.consultationDate, 'yyyy-MM-dd')}">
+                                            th:attr="data-consultation-date=${#temporals.format(consultation.consultationDate, 'yyyy-MM-dd')}">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                     <button class="btn btn-outline-danger btn-sm">
@@ -278,38 +278,48 @@
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Data consultației *</label>
-                                        <input class="form-control" name="consultation_date" type="date">
+                                        <input class="form-control"
+                                               name="consultationDate"
+                                               type="date">
                                     </div>
 
                                     <div class="col-12">
                                         <label class="form-label">Motiv prezentare *</label>
-                                        <input class="form-control" name="consultation_reason"
+                                        <input class="form-control"
+                                               name="consultation_reason"
                                                placeholder="Ex: Control periodic"
                                                type="text">
                                     </div>
 
                                     <div class="col-12">
                                         <label class="form-label">Simptome</label>
-                                        <textarea class="form-control" name="symptoms"
+                                        <textarea class="form-control"
+                                                  name="symptoms"
                                                   placeholder="Descrieți simptomele..."
                                                   rows="2"></textarea>
                                     </div>
 
                                     <div class="col-12">
                                         <label class="form-label">Diagnostic *</label>
-                                        <input class="form-control" name="diagnosis" placeholder="Diagnostic"
+                                        <input class="form-control"
+                                               name="diagnosis"
+                                               placeholder="Diagnostic"
                                                type="text">
                                     </div>
 
                                     <div class="col-12">
                                         <label class="form-label">Recomandări</label>
-                                        <textarea class="form-control" name="recomantation" placeholder="Recomandări..."
+                                        <textarea class="form-control"
+                                                  name="recomandation"
+                                                  placeholder="Recomandări..."
                                                   rows="2"></textarea>
                                     </div>
 
                                     <div class="col-12">
                                         <label class="form-label">Tratament</label>
-                                        <textarea class="form-control" name="treatment" placeholder="Tratament..."
+                                        <textarea class="form-control"
+                                                  name="treatment"
+                                                  placeholder="Tratament..."
                                                   rows="2"></textarea>
                                     </div>
                                 </div>
@@ -351,7 +361,8 @@
                                     <div class="col-md-6">
                                         <label class="form-label">Data consultației *</label>
                                         <input class="form-control"
-                                               name="consultation_date"
+                                               name="consultationDate"
+                                               value="2026-03-02"
                                                type="date"
                                                id="consultDate">
                                     </div>
@@ -385,7 +396,7 @@
                                     <div class="col-12">
                                         <label class="form-label">Recomandări</label>
                                         <textarea class="form-control"
-                                                  name="recomantation"
+                                                  name="recomendation"
                                                   placeholder="Recomandări..."
                                                   rows="2"
                                                   id="consultRecomendation"

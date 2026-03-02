@@ -3,8 +3,10 @@ package com.licence.digitalizareaFiselorMedicale.controller;
 
 import com.licence.digitalizareaFiselorMedicale.entity.ConsultationModel;
 import com.licence.digitalizareaFiselorMedicale.entity.MedicalHistoryModel;
+import com.licence.digitalizareaFiselorMedicale.entity.PrescriptionModel;
 import com.licence.digitalizareaFiselorMedicale.repository.ConsultationRepository;
 import com.licence.digitalizareaFiselorMedicale.repository.MedicalHistoryRepository;
+import com.licence.digitalizareaFiselorMedicale.repository.PrescriptionRepository;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,11 +19,12 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 @Controller
 public class PatientController {
@@ -35,17 +38,25 @@ public class PatientController {
     @Autowired
     ConsultationRepository consultationRepository;
 
+    @Autowired
+    PrescriptionRepository prescriptionRepository;
+
+
+    //luam datele din db si le afisam in HTML
     @GetMapping("/patient-file/{id}")
     public String patientFile(@PathVariable int id, Model model) {
         UserModel patient = userRepository.findById(id).get();
         MedicalHistoryModel medicalHistory = medicalHistoryRepository.getMedicalHistoryByPatientId(id);
         List<ConsultationModel> consultation = consultationRepository.getConsultationByPatientId(id);
+        List <PrescriptionModel> prescription = prescriptionRepository.getPrescriptionByPatientId(id);
         model.addAttribute("patient", patient);
         model.addAttribute("medicalHistory" ,medicalHistory);
         model.addAttribute("consultations" , consultation);
+        model.addAttribute("numberOfConsultations", consultation.toArray().length);
+        model.addAttribute("prescriptions",prescription);
+        model.addAttribute("numberOfPrescriptions",prescription.toArray().length);
         return "patient-file";
     }
-
 
 
     @PostMapping("/patient-medicalhistory")
@@ -180,6 +191,39 @@ public class PatientController {
             response.put("message", "Eroare la ștergere: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
+    }
+
+
+
+
+//    salvam datele
+    @PostMapping("/patient/add-prescription")
+    public String addPrescription(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate prescription_date,
+                                  @RequestParam(required = false, defaultValue = "") String medication,
+                                  @RequestParam(required = false, defaultValue = "") String dosage,
+                                  @RequestParam(required = false, defaultValue = "") String frequency,
+                                  @RequestParam(required = false, defaultValue = "") String duration,
+                                  @RequestParam(required = false, defaultValue = "") String notes,
+                                  @RequestParam int patientId, // ID pacient din sesiune sau hidden field
+                                  @RequestParam(required = false, defaultValue = "") int consultation_id
+                                    ){
+
+        UserModel patient = userRepository.getUserById(patientId);
+        ConsultationModel consultation = consultationRepository.getConsultationByConsultationId(consultation_id);
+        PrescriptionModel prescription = new PrescriptionModel();
+        prescription.setPatient(patient);
+        prescription.setPrescriptionDate(prescription_date);
+        prescription.setMedication(medication);
+        prescription.setDosage(dosage);
+        prescription.setFrequency(frequency);
+        prescription.setDuration(duration);
+        prescription.setNotes(notes);
+        prescription.setConsultation(consultation);
+
+//        Salvam prescriptia in db
+        prescriptionRepository.save(prescription);
+
+        return "redirect:/patient-file/" + patientId + "?tab=prescription";
     }
 
 }

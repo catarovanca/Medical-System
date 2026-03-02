@@ -1,19 +1,33 @@
 $(document).ready(function() {
     console.log('Doctors tabs & actions loaded');
 
-    // Citește parametrul 'tab'
-    const urlParams = new URLSearchParams(window.location.search);
-    const tab = urlParams.get('tab');  // 'consultation'
+   $(document).ready(function() {
+       // Citessc TOȚI parametrii
+       const urlParams = new URLSearchParams(window.location.search);
+       const tab = urlParams.get('tab') || 'medicalhistory';  // default
+       const prescriptionId = urlParams.get('prescription');  // poate fi null
 
-    console.log('Tab activ:', tab);
+       console.log('Tab:', tab);
+       console.log('Prescription ID:', prescriptionId);
 
-    // Activează tab-ul corespunzător
-    if (tab === 'consultation') {
-        $(".js--table-medicalhistory").addClass("d-none");
-        $(".js--table-consultation").removeClass("d-none");
-        $(".js--table-prescription").addClass("d-none");
-    }
-
+       // Activez tab-ul
+       switch(tab) {
+           case 'consultation':
+               $(".js--table-medicalhistory, .js--table-prescription").addClass("d-none");
+               $(".js--table-consultation").removeClass("d-none");
+               $(".js--consultation").addClass("active");
+               break;
+           case 'prescription':
+               $(".js--table-medicalhistory, .js--table-consultation").addClass("d-none");
+               $(".js--table-prescription").removeClass("d-none");
+               $(".js--prescription").addClass("active");
+               break;
+           default:
+               $(".js--table-consultation, .js--table-prescription").addClass("d-none");
+               $(".js--table-medicalhistory").removeClass("d-none");
+               $(".js--medicalhistory").addClass("active");
+       }
+   });
 
     var body = $("body");
 
@@ -22,6 +36,8 @@ $(document).ready(function() {
         $(".js--table-medicalhistory").removeClass("d-none");
         $(".js--table-consultation").addClass("d-none");
         $(".js--table-prescription").addClass("d-none");
+        $(".active").removeClass("active");
+        $(".js--medicalhistory").addClass("active");
     });
 
     // Consultatii tabs
@@ -29,6 +45,8 @@ $(document).ready(function() {
         $(".js--table-medicalhistory").addClass("d-none");
         $(".js--table-consultation").removeClass("d-none");
         $(".js--table-prescription").addClass("d-none");
+        $(".active").removeClass("active");
+        $(".js--consultation").addClass("active");
     });
 
     // Prescriptii tabs
@@ -36,6 +54,8 @@ $(document).ready(function() {
         $(".js--table-medicalhistory").addClass("d-none");
         $(".js--table-consultation").addClass("d-none");
         $(".js--table-prescription").removeClass("d-none");
+        $(".active").removeClass("active");
+        $(".js--prescription").addClass("active");
     });
 
     body.on("click", ".js--edit-consultation", function(){

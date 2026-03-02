@@ -44,7 +44,7 @@
 
         <!--        Buttons-group-->
         <div class="btn-group w-100 mt-5" role="group">
-            <button class="btn btn-light d-flex align-items-center justify-content-center gap-2 js--medicalhistory active"
+            <button class="btn btn-light d-flex align-items-center justify-content-center gap-2 js--medicalhistory"
                     type="button">
                 <i class="bi bi-suit-heart"></i>
                 Istoric medical
@@ -63,10 +63,10 @@
 
         <!--        Istoric medical-->
         <div class="js--table-medicalhistory">
-            <div class="card mt-3 ">
+            <div class="card mt-3 px-3">
                 <div class="card-body">
                     <div class="d-flex justify-content-between">
-                        <h1>
+                        <h1 class="fs-2">
                             📜 Istoric Medical
                         </h1>
                         <button class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm"
@@ -171,7 +171,7 @@
         <div class="js--table-consultation d-none">
             <div class="card mt-3 px-3">
                 <div class="d-flex justify-content-between mt-3 px-3">
-                    <h1>
+                    <h1 class="fs-2">
                         🩺 Istoric Consultații
                     </h1>
                     <button class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm"
@@ -182,7 +182,7 @@
                     </button>
                 </div>
                 <div class="px-3">
-                    <h6>
+                    <h6 th:text="${#strings.concat(numberOfConsultations?.toString(), ' consultații înregistrate')}">
                         consultații înregistrate
                     </h6>
                 </div>
@@ -431,15 +431,152 @@
 
         <!--        Prescriptii-->
         <div class="js--table-prescription d-none">
-            <div class="card mt-3">
+            <div class="card mt-3 px-3">
                 <div class="d-flex justify-content-between mt-3">
-                    <h1>
+                    <h1 class="fs-2">
                         💊 Prescripții Medicale
                     </h1>
-                    <button class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm" type="button">
+                    <button class="btn btn-primary px-2 py-1 mb-1 mt-1 fw-semibold shadow-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#addPrescriptionModal"
+                            type="button">
                         <i class="bi bi-plus"></i>
                         Adaugă prescripție
                     </button>
+                </div>
+                <div class="px-3">
+                    <h6 th:text="${#strings.concat(numberOfPrescriptions?.toString(), ' prescripții înregistrate')}">
+                        0 prescripții înregistrate
+                    </h6>
+                </div>
+                <div class="mt-4">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                        <tr>
+                            <th scope="col">Data</th>
+                            <th scope="col">Medicament</th>
+                            <th scope="col">Doză</th>
+                            <th scope="col">Frecvență</th>
+                            <th scope="col">Durată</th>
+                            <th scope="col">Observații</th>
+                            <th scope="col">Acțiuni</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr  th:each="prescription : ${prescriptions}">
+                            <th scope="row" th:text="${prescription.prescriptionDate}">2026-02-02</th>
+                            <td th:text="${prescription.medication}">-</td>
+                            <td th:text="${prescription.dosage}">-</td>
+                            <td th:text="${prescription.frequency}">-</td>
+                            <td th:text="${prescription.duration}">-</td>
+                            <td th:text="${prescription.notes}">-</td>
+                            <td>
+                                <div>
+                                    <button class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm" type="button">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div aria-hidden="true" class="modal fade px-3" id="addPrescriptionModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 rounded-4">
+
+                    <div class="modal-header border-0 pb-0">
+                        <div>
+                            <h5 class="modal-title fw-semibold">Adaugă prescripție nouă</h5>
+                            <small class="text-muted">Completează detaliile prescripției</small>
+                        </div>
+                        <button aria-label="Închide" class="btn-close" data-bs-dismiss="modal"
+                                type="button"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <form action="/patient/add-prescription" id="prescriptionForm" method="POST">
+<!--                            //il ascund ca sa stiu id-ul pacientului, ca sa il trimit in backend-->
+                            <input name="patientId" th:value="${patient.id}" type="hidden">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Data emiterii *</label>
+                                    <input class="form-control"
+                                           name="prescription_date"
+                                           type="date">
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Consultație asociată *</label>
+                                    <select class="form-select mt-2" name="consultation_id">
+                                        <option selected value="0">Fără consultație asociată...</option>
+                                        <option th:each="consult : ${consultations}"
+                                                th:value="${consult.id}"
+                                                th:text="${#temporals.format(consult.consultationDate, 'dd.MM.yyyy')} + ' - ' + ${consult.diagnosis}">
+                                            10.01.2025 - Hipertensiune
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Medicament *</label>
+                                    <input class="form-control"
+                                           name="medication"
+                                           placeholder="Medicament..."
+                                           type="text">
+                                </div>
+
+                                <div class="col-12 mt-3">
+                                    <div class="row">
+                                        <div class="col-4">
+                                            <label class="form-label">Doză *</label>
+                                            <textarea class="form-control"
+                                                      name="dosage"
+                                                      placeholder="Doză..."
+                                                      rows="2"></textarea>
+                                        </div>
+
+                                        <div class="col-4">
+                                            <label class="form-label">Frecvență *</label>
+                                            <textarea class="form-control"
+                                                      name="frequency"
+                                                      placeholder="Frecvență..."
+                                                      type="text"></textarea>
+                                        </div>
+
+                                        <div class="col-4">
+                                            <label class="form-label">Durată *</label>
+                                            <textarea class="form-control"
+                                                      name="duration"
+                                                      placeholder="Durată..."
+                                                      rows="2"></textarea>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">Observații</label>
+                                    <textarea class="form-control"
+                                              name="notes"
+                                              placeholder="Observații..."
+                                              rows="2"></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="modal-footer border-0 pt-0">
+                        <button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Anulează
+                        </button>
+                        <button class="btn btn-primary" form="prescriptionForm" type="submit">Salvează prescripția
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

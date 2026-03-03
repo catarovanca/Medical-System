@@ -87,6 +87,34 @@ $(document).ready(function() {
             console.log('Input value after set:', $("#consultDate").val());
  });
 
+    body.on("click", ".js--edit-prescription", function(){
+        var prescriptionId = $(this).data("id");
+        $("#prescriptionsForm").val(prescriptionId);
+
+        var consultationId = $(this).data("consultationid");
+        $("#prescriptionId").val(consultationId);
+
+        var prescriptionMedication = $(this).data("medication");
+        $("#prescriptionMedication").val(prescriptionMedication);
+
+        var prescriptionDosage = $(this).data("dosage");
+        $("#prescriptionDosage").val(prescriptionDosage);
+
+        var prescriptionFrequency = $(this).data("frequency");
+        $("#prescriptionFrequency").val(prescriptionFrequency);
+
+        var prescriptionDuration = $(this).data("duration");
+        $("#prescriptionDuration").val(prescriptionDuration);
+
+        var prescriptionNotes = $(this).data("notes");
+        $("#prescriptionNotes").val(prescriptionNotes);
+
+        var dateValue = $(this).data("prescription-date");
+                    console.log('Date from data:', dateValue);
+                    $("#prescriptionDate").val(dateValue);
+                    console.log('Input value after set:', $("#prescriptionDate").val());
+        });
+
              body.on("click", ".delete-consult", function() {
                  const $button = $(this);
                  const consultationId = parseInt($button.data("id"));
@@ -121,6 +149,40 @@ $(document).ready(function() {
                      }
                  });
              });
+
+
+             $("body").on("click", ".js--delete-prescription", function(e) {
+                 e.preventDefault(); // oprește orice event default
+
+                 var $button = $(this);
+                 var $row = $button.closest('tr'); // presupun că butonul e în tabel row
+                 var prescriptionId = $button.data("id");
+
+                 if (confirm("Sigur ștergi această prescripție?")) {
+                     $.ajax({
+                         url: `/patient-file/deletePrescription/${prescriptionId}`,
+                         type: 'DELETE',
+                         success: function(response) {
+                             if (response.success) {
+                                 $row.fadeOut(400, function() {
+                                     $(this).remove(); // șterge row-ul din DOM
+
+                                     // Opțional: actualizează counter-ul de prescripții
+                                     var count = parseInt($("#prescriptionCount").text()) - 1;
+                                     $("#prescriptionCount").text(count);
+                                 });
+                             } else {
+                                 alert(response.message);
+                             }
+                         },
+                         error: function(xhr) {
+                             alert("Eroare la ștergere: " + (xhr.responseJSON?.message || "Necunoscută"));
+                         }
+                     });
+                 }
+             });
+
+
 
 });
 

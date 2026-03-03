@@ -24,8 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
-
 @Controller
 public class PatientController {
 
@@ -224,6 +222,60 @@ public class PatientController {
         prescriptionRepository.save(prescription);
 
         return "redirect:/patient-file/" + patientId + "?tab=prescription";
+    }
+
+    @PostMapping("/patient/update-prescription")
+    public String updatePrescription(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate prescriptionDate,
+            @RequestParam(required = false, defaultValue = "") String medication,
+            @RequestParam(required = false, defaultValue = "") String dosage,
+            @RequestParam(required = false, defaultValue = "") String frequency,
+            @RequestParam(required = false, defaultValue = "") String duration,
+            @RequestParam(required = false, defaultValue = "") String notes,
+            @RequestParam int patientId,
+            @RequestParam int prescriptionId){
+
+        //iau din baza de date id-ul prescriptiei
+        PrescriptionModel prescription  = prescriptionRepository.getPrescriptionByPrescriptionId(prescriptionId);
+        UserModel patient = userRepository.getUserById(patientId);
+        prescription.setMedication(medication);
+        prescription.setPrescriptionDate(prescriptionDate);
+        prescription.setDosage(dosage);
+        prescription.setFrequency(frequency);
+        prescription.setDuration(duration);
+        prescription.setNotes(notes);
+
+        prescriptionRepository.save(prescription);
+
+        return "redirect:/patient-file/" + patientId + "?tab=prescription";
+    }
+
+
+    @DeleteMapping("/patient-file/deletePrescription/{id}")
+    public ResponseEntity<Map<String, Object>> deletePrescription(@PathVariable int id) {
+        try {
+            // Verific dacă există prescripția
+            Optional<PrescriptionModel> prescriptionOpt = prescriptionRepository.findById(id);
+            if (prescriptionOpt.isEmpty()) {
+                Map<String, Object> response = new HashMap<>();
+                response.put("success", false);
+                response.put("message", "Prescripția nu există!");
+                return ResponseEntity.badRequest().body(response);
+            }
+
+            prescriptionRepository.deleteById(id);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Prescripție ștearsă cu succes!");
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Eroare la ștergere: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response) ;
+        }
     }
 
 }

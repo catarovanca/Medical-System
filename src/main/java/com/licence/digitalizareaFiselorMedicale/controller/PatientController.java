@@ -7,9 +7,11 @@ import com.licence.digitalizareaFiselorMedicale.entity.PrescriptionModel;
 import com.licence.digitalizareaFiselorMedicale.repository.ConsultationRepository;
 import com.licence.digitalizareaFiselorMedicale.repository.MedicalHistoryRepository;
 import com.licence.digitalizareaFiselorMedicale.repository.PrescriptionRepository;
+import com.licence.digitalizareaFiselorMedicale.security.CustomUserDetails;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.ui.Model;
 import com.licence.digitalizareaFiselorMedicale.entity.UserModel;
 import com.licence.digitalizareaFiselorMedicale.repository.UserRepository;
@@ -19,10 +21,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Controller
 public class PatientController {
@@ -57,8 +57,36 @@ public class PatientController {
     }
 
     @GetMapping("/patient")
-    public String patient(){
+    public String patient(Model model, @AuthenticationPrincipal CustomUserDetails patientUser){
+        MedicalHistoryModel medicalHistory = medicalHistoryRepository.getMedicalHistoryByPatientId(patientUser.getId());
+        //creaza o lista cu indexul polen si indexul paracetamol
+        List<String> allergies = Arrays.stream(medicalHistory.getAllergies().split(",")).map(String::trim)  // șterge spații
+                .collect(Collectors.toList());
+        List<String> chronic_disease = Arrays.stream(medicalHistory.getChronic_disease().split(",")).map(String::trim)  // șterge spații
+                .collect(Collectors.toList());
+        List<String> current_medications = Arrays.stream(medicalHistory.getCurrent_medications().split(",")).map(String::trim)  // șterge spații
+                .collect(Collectors.toList());
+        List<String> vaccinations = Arrays.stream(medicalHistory.getVaccinations().split(",")).map(String::trim)  // șterge spații
+                .collect(Collectors.toList());
+        List<String> surgeries = Arrays.stream(medicalHistory.getSurgeries().split(",")).map(String::trim)  // șterge spații
+                .collect(Collectors.toList());
+        List<String> hospitalizations= Arrays.stream(medicalHistory.getHospitalizations().split(",")).map(String::trim)  // șterge spații
+                .collect(Collectors.toList());
 
+        List<ConsultationModel> consultation = consultationRepository.getConsultationByPatientId(patientUser.getId());
+        Map<Integer, List<PrescriptionModel>> dict = new HashMap<>();
+        for(int i = 0; i < consultation.size();i++){
+            dict.put(consultation.get(i).getId(), prescriptionRepository.getPrescriptionByConsultationId(consultation.get(i).getId()));
+        }
+        model.addAttribute("allergies",allergies);
+        model.addAttribute("chronic_disease",chronic_disease);
+        model.addAttribute("current_medications",current_medications);
+        model.addAttribute("vaccinations",vaccinations);
+        model.addAttribute("surgeries",surgeries);
+        model.addAttribute("hospitalizations",hospitalizations);
+        model.addAttribute("medicalHistory",medicalHistory);
+        model.addAttribute("consultations",consultation);
+        model.addAttribute("prescriptions",dict);
         return "patient";
     }
 

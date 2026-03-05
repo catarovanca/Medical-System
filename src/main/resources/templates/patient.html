@@ -41,9 +41,10 @@
                         <i class="bi bi-heart text-danger m-1"></i>
                         Boli cronice
                     </span>
-                        <div class="flex">
-                            <button class="border border-0 rounded fs-6 fw-medium mt-2 rounded-4 w-50" type="button">
-                                Hipertensiune arteriala
+                        <div class="flex" th:each="disease : ${chronic_disease}">
+                            <button class="border border-0 rounded fs-6 fw-medium mt-2 rounded-4 w-50"
+                                    th:text="${disease}"
+                                    type="button">
                             </button>
                         </div>
                     </div>
@@ -55,10 +56,10 @@
                         <i class="bi bi-exclamation-triangle text-warning m-1"></i>
                         Alergii
                     </span>
-                        <div class="flex">
+                        <div class="flex" th:each="allergie : ${allergies}">
                             <button class="border border-0 rounded-4 fs-6 fw-medium mt-2 bg-danger text-white w-50"
+                                    th:text="${allergie}"
                                     type="button">
-                                Polen
                             </button>
                         </div>
                     </div>
@@ -70,9 +71,9 @@
                         <i class="bi bi-capsule text-primary m-1"></i>
                         Medicamente actuale
                     </span>
-                        <div class="d-flex flex-column">
-                            <button class="border border-0 rounded-4 fs-6 fw-medium mt-2 w-50" type="button">
-                                Diovan - 80 mg
+                        <div class="d-flex flex-column" th:each="medication : ${current_medications}">
+                            <button class="border border-0 rounded-4 fs-6 fw-medium mt-2 w-50" th:text="${medication}"
+                                    type="button">
                             </button>
                         </div>
                     </div>
@@ -90,12 +91,10 @@
                                 d="m9 11 4 4"></path><path d="m5 19-3 3"></path><path d="m14 4 6 6"></path></svg>
                         Vaccinări
                     </span>
-                        <div class="d-flex flex-column">
-                            <button class="border border-0 rounded fs-6 fw-medium mt-2 rounded-4 w-50" type="button">
-                                Tetanos
-                            </button>
-                            <button class="border border-0 rounded fs-6 fw-medium mt-2 rounded-4 w-50" type="button">
-                                COVID - Pfizer
+                        <div class="d-flex flex-column" th:each="vaccine : ${vaccinations}">
+                            <button class="border border-0 rounded fs-6 fw-medium mt-2 rounded-4 w-50"
+                                    th:text="${vaccine}"
+                                    type="button">
                             </button>
                         </div>
                     </div>
@@ -107,9 +106,9 @@
                         <i class="bi bi-scissors text-danger m-1"></i>
                         Intervenții chirurgicale
                     </span>
-                        <div class="flex">
-                            <button class="border border-0 rounded-4 fs-6 fw-medium mt-2 w-50" type="button">
-                                Apendicectomie
+                        <div class="flex" th:each="surgery : ${surgeries}">
+                            <button class="border border-0 rounded-4 fs-6 fw-medium mt-2 w-50" th:text="${surgery}"
+                                    type="button">
                             </button>
                         </div>
                     </div>
@@ -121,9 +120,10 @@
                         <i class="bi bi-journal-text text-primary m-1"></i>
                         Internări anterioare
                     </span>
-                        <div class="flex">
-                            <button class="border border-0 rounded-4 fs-6 fw-medium mt-2 w-50" type="button">
-                                Pneumonie
+                        <div class="flex" th:each="hospitalization : ${hospitalizations}">
+                            <button class="border border-0 rounded-4 fs-6 fw-medium mt-2 w-50"
+                                    th:text="${hospitalization}"
+                                    type="button">
                             </button>
                         </div>
                     </div>
@@ -135,27 +135,62 @@
                         🩺 Istoric consultații
                     </span>
                     </div>
-                    <div class="card boder border-light-subtle rounded-4 shadow px-4 pb-4 pt-4 ">
+                    <div class="card boder border-light-subtle rounded-4 shadow px-4 pb-4 pt-4 mb-3"
+                         th:each="consultation : ${consultations}">
                         <div class="container">
                             <div class="row d-flex justify-content-between">
                                 <div class="col">
-                                <span class="fs-4 fw-bold">
+                                    <span class="fs-4 fw-bold">
+                                        Diagnostic:
+                                    </span>
+                                    <span class="fw-medium fs-5 text-danger" th:text="${consultation.diagnosis}">
                                 Hipertensiune arterială
                                 </span>
                                 </div>
                                 <div class="col text-end">
-                                    <button class="border border-light-subtle rounded-5" type="button">
+                                    <button class="border border-light-subtle rounded-5"
+                                            th:text="${#temporals.format(consultation.consultationDate, 'dd.MM.yyyy')}"
+                                            type="button">
                                         2026-01-02
                                     </button>
                                 </div>
                             </div>
-                            <div class="d-flex flex-column">
-                            <span class="mt-2 mb-1 fw-medium">
-                                Tratament:
-                            </span>
-                                <span class="fw-medium">
-                                Observații:
-                            </span>
+                            <div th:if="${prescriptions[consultation.id] != null}">
+                                <div th:each="prescription : ${prescriptions[consultation.id]}">
+                                    <div>
+                                    <span class="fw-semibold text-dark">
+                                        Simptome:
+                                    </span>
+                                        <span class="mt-2 mb-1" th:text="${consultation.symptoms}"></span>
+                                    </div>
+                                    <div>
+                                    <span class="fw-semibold text-dark">
+                                        Tratament prescris:
+                                    </span>
+                                        <span class="mt-2 mb-1" th:text="${consultation.treatment}"></span>
+                                    </div>
+                                    <div>
+                                <span class="fw-semibold text-dark">
+                                    Durată tratament:
+                                </span>
+                                        <span th:text="${prescription.duration}">
+                                </span>
+                                    </div>
+                                    <div>
+                                <span class="fw-semibold text-dark">
+                                    Recomandări:
+                                </span>
+                                        <span th:text="${consultation.recomendation}">
+                                </span>
+                                    </div>
+                                    <div>
+                                <span class="fw-semibold text-dark">
+                                   Observații:
+                                </span>
+                                        <span th:text="${prescription.notes}">
+                                </span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

@@ -191,7 +191,9 @@
 
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <div>
-                                    <h5 th:text="${consultation.diagnosis}" class="card-title mb-1">Hipertensiune arterială grad I</h5>
+                                    <h5 th:text="${consultation.diagnosis}" class="card-title mb-1">
+                                        Hipertensiune arterială grad I
+                                    </h5>
                                     <!--                                    consultation_date + doctor_id -->
                                     <small class="text-muted"
                                            th:text="${#temporals.format(consultation.consultationDate, 'dd.MM.yyyy')} + ' • Dr. ' + ${consultation.doctor.name}">

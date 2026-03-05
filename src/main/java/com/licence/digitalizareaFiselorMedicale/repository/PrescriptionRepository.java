@@ -19,6 +19,9 @@ public interface PrescriptionRepository extends JpaRepository<PrescriptionModel,
             "WHERE id= :prescriptionId", nativeQuery = true)
     PrescriptionModel getPrescriptionByPrescriptionId(@Param("prescriptionId")int prescriptionId);
 
+    @Query(value = "SELECT * FROM prescription " +
+            "WHERE consultation_id= :consultationId", nativeQuery = true)
+    List <PrescriptionModel> getPrescriptionByConsultationId(@Param("consultationId")int consultationId);
 
 
 }

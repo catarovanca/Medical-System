@@ -58,6 +58,35 @@ $(document).ready(function() {
         $(".js--prescription").addClass("active");
     });
 
+    //Patient tabs
+    //1.Files
+    body.on("click", ".js--file", function(){
+        $(".js--table-file").removeClass("d-none");
+        $(".js--table-treatment").addClass("d-none");
+        $(".js--table-monitoring").addClass("d-none");
+        $(".active").removeClass("active");
+        $(".js--file").addClass("active");
+        });
+
+    //2.Treatment
+    body.on("click",".js--treatment", function(){
+        $(".js--table-file").addClass("d-none");
+        $(".js--table-treatment").removeClass("d-none");
+        $(".js--table-monitoring").addClass("d-none");
+        $(".active").removeClass("active");
+        $(".js--treatment").addClass("active");
+        });
+
+    //3.Monitoring
+    body.on("click",".js--monitoring", function(){
+        $(".js--table-file").addClass("d-none");
+        $(".js--table-treatment").addClass("d-none");
+        $(".js--table-monitoring").removeClass("d-none");
+        $(".active").removeClass("active");
+        $(".js--monitoring").addClass("active");
+        });
+
+
     body.on("click", ".js--edit-consultation", function(){
         var consultationId = $(this).data("id");
         console.log(consultationId);
@@ -182,10 +211,7 @@ $(document).ready(function() {
                  }
              });
 
-
-
 });
-
 
     function toggleEdit(button) {
         const fields = document.querySelectorAll(".editable-field");

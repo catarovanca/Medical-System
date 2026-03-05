@@ -56,6 +56,11 @@ public class PatientController {
         return "patient-file";
     }
 
+    @GetMapping("/patient")
+    public String patient(){
+
+        return "patient";
+    }
 
     @PostMapping("/patient-medicalhistory")
     public String patientMedicalHistory(@RequestParam int patientId,
@@ -111,12 +116,6 @@ public class PatientController {
             @RequestParam(required = false, defaultValue = "") String treatment,
             @RequestParam int patientId,  // ID pacient din sesiune sau hidden field
             RedirectAttributes redirectAttributes) {
-
-//         1. Verifică dacă consultația există deja pentru data asta
-//         if (consultationRepository.existsByPatientIdAndDate(patientId, consultation_date)) {
-//             redirectAttributes.addFlashAttribute("errorMessage", "Consultație deja înregistrată!");
-//             return "redirect:/patient-file/" + patientId;
-//         }
 
         // 2. Creează consultația
         UserModel doctor = userRepository.getUserById(doctor_id);

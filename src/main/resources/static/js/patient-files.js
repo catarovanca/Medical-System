@@ -27,6 +27,39 @@ $(document).ready(function() {
                $(".js--table-medicalhistory").removeClass("d-none");
                $(".js--medicalhistory").addClass("active");
        }
+
+       $('#monitoring-form').submit(function(e) {
+           e.preventDefault();
+
+           // Citește valorile ÎNAINTE
+           const bp = $('#bp-input').val();
+           const pulse = $('#pulse-input').val();
+
+           // FORMAT: 06.03 și 16:22
+           const now = new Date();
+           const data = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
+           const ora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+           $.post('/patient-monitoring', $(this).serialize())
+            .done(function() {
+                $('#monitoring-form')[0].reset();
+                alert('Salvat!');
+
+                $('#monitoring-tbody').prepend(`
+                    <tr>
+                        <th>${data}</th>     <!-- 06.03 -->
+                        <td>${ora}</td>      <!-- 16:22 -->
+                        <td>${bp}</td>
+                        <td>${pulse} btm</td>
+                    </tr>
+                `);
+            })
+            .fail(function() {
+                alert('Eroare!');
+            });
+       });
+
+
    });
 
     var body = $("body");
@@ -184,7 +217,7 @@ $(document).ready(function() {
                  e.preventDefault(); // oprește orice event default
 
                  var $button = $(this);
-                 var $row = $button.closest('tr'); // presupun că butonul e în tabel row
+                 var $row = $button.closest('tr');
                  var prescriptionId = $button.data("id");
 
                  if (confirm("Sigur ștergi această prescripție?")) {

@@ -223,10 +223,10 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr>
-                                <th>Diovan</th>
-                                <td>80 mg</td>
-                                <td>1x/zi</td>
+                            <tr th:each="prescript : ${prescriptData}">
+                                <th th:text="${prescript.medication}">Diovan</th>
+                                <td th:text="${prescript.dosage}">80 mg</td>
+                                <td th:text="${prescript.frequency}">1x/zi</td>
                                 <td>
                                     <div class="form-check">
                                         <input class="form-check-input" id="check-diovan" type="checkbox">
@@ -254,15 +254,15 @@
                         </span>
                     </div>
                     <div>
-                        <form class="form">
+                        <form class="form" id="monitoring-form" action="/patient-monitoring" method="post">
                             <div class="mt-4 row">
                                 <div class="col-6">
                                     <label class="form-label fw-bold fs-6">Tensiune arterială (ex: 130/85)</label>
-                                    <input class="form-control bg-light" placeholder="130/85" type="text">
+                                    <input name="bloodPressure" id="bp-input" class="form-control bg-light" placeholder="130/85" type="text">
                                 </div>
                                 <div class="col-6">
                                     <label class="form-label fw-bold fs-6">Puls (bătăi/min)</label>
-                                    <input class="form-control bg-light" placeholder="75" type="number">
+                                    <input name="pulse" id="pulse-input" class="form-control bg-light" placeholder="75" type="number">
                                 </div>
                             </div>
                             <button class="border-0 rounded-3 text-white bg-primary mt-2 pb-2 px-3 py-2" type="submit">
@@ -279,21 +279,24 @@
                                Istoric monitorizare
                             </span>
                         </div>
-                        <table class="table">
+                        <table class="table" id="monitoringData">
                             <thead>
                             <tr>
                                 <th scope="col">Data</th>
+                                <th scope="col">Ora</th>
                                 <th scope="col">Tensiune arterială</th>
                                 <th scope="col">Puls</th>
                             </tr>
                             </thead>
-                            <tbody>
-                            <tr>
-                                <th>05.01</th>
-                                <td>130/85</td>
-                                <td>75 btm</td>
+                            <tbody id="monitoring-tbody">
+                            <tr th:each="monitor : ${monitoring}">
+                                <th th:text="${#temporals.format(monitor.date, 'dd.MM')}">05.01</th>
+                                <td th:text="${#temporals.format(monitor.hour, 'HH:mm')}">08:00</td>
+                                <td th:text="${monitor.bloodPressure}">130/85</td>
+                                <td th:text="${monitor.pulse}">75 btm</td>
                             </tr>
                             </tbody>
+
                         </table>
                     </div>
                 </div>

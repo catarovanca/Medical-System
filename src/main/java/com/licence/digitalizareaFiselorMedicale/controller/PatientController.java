@@ -1,26 +1,21 @@
 package com.licence.digitalizareaFiselorMedicale.controller;
 
 
-import com.licence.digitalizareaFiselorMedicale.entity.ConsultationModel;
-import com.licence.digitalizareaFiselorMedicale.entity.MedicalHistoryModel;
-import com.licence.digitalizareaFiselorMedicale.entity.PrescriptionModel;
-import com.licence.digitalizareaFiselorMedicale.repository.ConsultationRepository;
-import com.licence.digitalizareaFiselorMedicale.repository.MedicalHistoryRepository;
-import com.licence.digitalizareaFiselorMedicale.repository.PrescriptionRepository;
+import com.licence.digitalizareaFiselorMedicale.entity.*;
+import com.licence.digitalizareaFiselorMedicale.repository.*;
 import com.licence.digitalizareaFiselorMedicale.security.CustomUserDetails;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.ui.Model;
-import com.licence.digitalizareaFiselorMedicale.entity.UserModel;
-import com.licence.digitalizareaFiselorMedicale.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -38,6 +33,9 @@ public class PatientController {
 
     @Autowired
     PrescriptionRepository prescriptionRepository;
+
+    @Autowired
+    PatientMonitoringRepository patientMonitoringRepository;
 
 
     //luam datele din db si le afisam in HTML
@@ -78,6 +76,10 @@ public class PatientController {
         for(int i = 0; i < consultation.size();i++){
             dict.put(consultation.get(i).getId(), prescriptionRepository.getPrescriptionByConsultationId(consultation.get(i).getId()));
         }
+
+        List<PrescriptionModel> prescriptionModel = prescriptionRepository.getPrescriptionByPatientId(patientUser.getId());
+
+        List <PatientMonitoringModel> monitoring = patientMonitoringRepository.getMonitoringByPatientId(patientUser.getId());
         model.addAttribute("allergies",allergies);
         model.addAttribute("chronic_disease",chronic_disease);
         model.addAttribute("current_medications",current_medications);
@@ -87,7 +89,27 @@ public class PatientController {
         model.addAttribute("medicalHistory",medicalHistory);
         model.addAttribute("consultations",consultation);
         model.addAttribute("prescriptions",dict);
+        model.addAttribute("prescriptData",prescriptionModel);
+        model.addAttribute("monitoring" , monitoring);
         return "patient";
+    }
+
+    @PostMapping("/patient-monitoring")
+    public String monitoringPatient(@RequestParam String bloodPressure,
+                                    @RequestParam String pulse,
+                                    @AuthenticationPrincipal CustomUserDetails patientUser){
+
+        PatientMonitoringModel monitoringPatient = new PatientMonitoringModel();
+        UserModel patient = userRepository.getUserById(patientUser.getId());
+        monitoringPatient.setBloodPressure(bloodPressure);
+        monitoringPatient.setPulse(pulse);
+        monitoringPatient.setPatient(patient);
+        monitoringPatient.setDate(LocalDate.now());
+        monitoringPatient.setHour(LocalTime.now());
+
+        patientMonitoringRepository.save(monitoringPatient);
+
+        return "redirect:/patient";
     }
 
     @PostMapping("/patient-medicalhistory")

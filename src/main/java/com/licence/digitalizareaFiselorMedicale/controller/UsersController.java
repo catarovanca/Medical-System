@@ -35,6 +35,12 @@ public class UsersController {
         return "register";
     }
 
+    @GetMapping("profileDetails")
+    public String profile(){
+
+        return "profileDetails";
+    }
+
     @PostMapping("/register")
     public String registerUser(@ModelAttribute UserModel user, RedirectAttributes redirectAttributes) {
         //seteaza rolul userului(admin)

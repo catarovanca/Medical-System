@@ -56,27 +56,44 @@
               <a th:href="@{/doctor}"
                  sec:authorize="hasAuthority('ROLE_Doctor')"
                  class="btn btn-outline-primary btn-sm me-2">
-                  Dashboard Doctor
-                  <i class="bi bi-box-arrow-right"></i>
+                  <i class="bi bi-file-bar-graph"></i>
+                  Fișe medicale
               </a>
 
               <a th:href="@{/doctor/appointments}"
                  sec:authorize="hasAuthority('ROLE_Doctor')"
                  class="btn btn-outline-success btn-sm me-2">
-                  Programări
                   <i class="bi bi-calendar-check"></i>
+                  Programări
               </a>
 
               <!-- PACIENT -->
               <a th:href="@{/patient}"
                  sec:authorize="hasAuthority('ROLE_Patient')"
                  class="btn btn-outline-success btn-sm me-2">
+                  <i class="bi bi-file-earmark"></i>
                   Dashboard Pacient
-                  <i class="bi bi-box-arrow-right"></i>
+              </a>
+
+              <a th:href="@{/profileDetails}"
+                 sec:authorize="hasAuthority('ROLE_Patient')"
+                 class="btn btn-outline-success btn-sm me-2">
+                  <i class="bi bi-person"></i>
+                  Profil
+              </a>
+
+              <a th:href="@{/profileDetails}"
+                 sec:authorize="hasAuthority('ROLE_Doctor')"
+                 class="btn btn-outline-success btn-sm me-2">
+                  <i class="bi bi-person"></i>
+                  Profil
               </a>
 
               <!-- Logout pentru TOATĂ lumea logată -->
-              <a th:href="@{/logout}" class="btn btn-danger btn-sm">Logout</a>
+              <a th:href="@{/logout}" class="btn btn-danger btn-sm">
+                  <i class="bi bi-box-arrow-right"></i>
+                  Deconectare
+              </a>
           </li>
 
           <!-- NELOGAT -->

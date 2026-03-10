@@ -1,8 +1,10 @@
 package com.licence.digitalizareaFiselorMedicale.controller;
 
 
+import com.licence.digitalizareaFiselorMedicale.entity.AppointmentsModel;
 import com.licence.digitalizareaFiselorMedicale.entity.RoleModel;
 import com.licence.digitalizareaFiselorMedicale.entity.UserModel;
+import com.licence.digitalizareaFiselorMedicale.repository.AppointmentsRepository;
 import com.licence.digitalizareaFiselorMedicale.repository.RoleRepository;
 import com.licence.digitalizareaFiselorMedicale.repository.UserRepository;
 import com.licence.digitalizareaFiselorMedicale.security.CustomUserDetails;
@@ -30,6 +32,9 @@ public class DoctorController {
     @Autowired
     private PasswordEncoder passwordEncoder;  // injectează encoder-ul din AppConfig
 
+    @Autowired
+    AppointmentsRepository appointmentsRepository;
+
 
     @GetMapping("/doctor")
     public String doctor(Model model, @AuthenticationPrincipal CustomUserDetails user) {
@@ -46,6 +51,14 @@ public class DoctorController {
         return "doctor";
     }
 
+
+    @GetMapping("/doctor/appointments")
+    public String appointments(Model model,  @AuthenticationPrincipal CustomUserDetails doctorUser) {
+        List <AppointmentsModel> appointments = appointmentsRepository.getAppointmentsByDoctorId(doctorUser.getId());
+        model.addAttribute("appointments", appointments);
+
+        return "appointments";
+    }
 
 
     @PostMapping("/doctor/add-patient")

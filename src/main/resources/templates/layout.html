@@ -42,8 +42,8 @@
     <div class="collapse navbar-collapse" id="mainNavbar">
       <ul class="navbar-nav ms-auto">
           <!-- LOGAT -->
-          <li sec:authorize="isAuthenticated()" class="nav-item d-flex align-items-center">
-    <span class="navbar-text me-2">
+          <li sec:authorize="isAuthenticated()" class="nav-item d-flex align-items-center gap-3">
+    <span class="navbar-text">
         Bună, <strong th:text="${#authentication.principal.fullName}">User</strong>
     </span>
               <!-- ADMIN - NUMAI lângă numele adminului
@@ -55,12 +55,25 @@
               <!-- DOCTOR -->
               <a th:href="@{/doctor}"
                  sec:authorize="hasAuthority('ROLE_Doctor')"
-                 class="btn btn-outline-primary btn-sm me-2">Doctor</a>
+                 class="btn btn-outline-primary btn-sm me-2">
+                  Dashboard Doctor
+                  <i class="bi bi-box-arrow-right"></i>
+              </a>
+
+              <a th:href="@{/doctor/appointments}"
+                 sec:authorize="hasAuthority('ROLE_Doctor')"
+                 class="btn btn-outline-success btn-sm me-2">
+                  Programări
+                  <i class="bi bi-calendar-check"></i>
+              </a>
 
               <!-- PACIENT -->
               <a th:href="@{/patient}"
                  sec:authorize="hasAuthority('ROLE_Patient')"
-                 class="btn btn-outline-success btn-sm me-2">Pacient</a>
+                 class="btn btn-outline-success btn-sm me-2">
+                  Dashboard Pacient
+                  <i class="bi bi-box-arrow-right"></i>
+              </a>
 
               <!-- Logout pentru TOATĂ lumea logată -->
               <a th:href="@{/logout}" class="btn btn-danger btn-sm">Logout</a>
@@ -69,9 +82,6 @@
           <!-- NELOGAT -->
           <li sec:authorize="!isAuthenticated()" class="nav-item">
               <a class="nav-link" href="/login">Autentificare</a>
-          </li>
-          <li sec:authorize="!isAuthenticated()" class="nav-item">
-              <a class="nav-link" href="/register">Creează cont</a>
           </li>
 
       </ul>
@@ -94,6 +104,7 @@
 <!-- JS LOCAL UL TIMP -->
 <script th:src="@{/js/admin.js}"></script>
 <script th:src="@{/js/patient-files.js}"></script>
+<script th:src="@{/js/appointments.js}"></script>
 
 </body>
 </html>

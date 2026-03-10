@@ -16,6 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -36,6 +37,9 @@ public class PatientController {
 
     @Autowired
     PatientMonitoringRepository patientMonitoringRepository;
+
+    @Autowired
+    AppointmentsRepository appointmentsRepository;
 
 
     //luam datele din db si le afisam in HTML
@@ -80,6 +84,10 @@ public class PatientController {
         List<PrescriptionModel> prescriptionModel = prescriptionRepository.getPrescriptionByPatientId(patientUser.getId());
 
         List <PatientMonitoringModel> monitoring = patientMonitoringRepository.getMonitoringByPatientId(patientUser.getId());
+
+        String minDateTomorrow = LocalDate.now().plusDays(1)
+                .format(DateTimeFormatter.ISO_LOCAL_DATE);  // "2026-03-11"
+        model.addAttribute("minDateTomorrow", minDateTomorrow);
         model.addAttribute("allergies",allergies);
         model.addAttribute("chronic_disease",chronic_disease);
         model.addAttribute("current_medications",current_medications);
@@ -93,6 +101,90 @@ public class PatientController {
         model.addAttribute("monitoring" , monitoring);
         return "patient";
     }
+
+
+    @GetMapping("/appointments")
+    public String appointments(){
+
+        return "appointments";
+    }
+
+    @PostMapping("/availableHours")
+    @ResponseBody
+    public List<String> availableHours(@RequestParam String date, @AuthenticationPrincipal CustomUserDetails patientUser){
+
+        int doctorId = patientUser.getUser().getDoctorId();
+        List<AppointmentsModel> programari = appointmentsRepository.getAppointmentsByDate(doctorId, "%" + date + "%");
+        // Generează toate sloturile posibile
+        Set<LocalTime> ocupate = programari.stream()
+                .map(AppointmentsModel::getTime)
+                .collect(Collectors.toSet());
+
+        // Ore disponibile 08:00-18:00 la 30min
+        List<String> oreLibere = new ArrayList<>();
+        LocalTime current = LocalTime.of(8, 0);
+        while (!current.isAfter(LocalTime.of(18, 0))) {
+            if (!ocupate.contains(current)) {
+                oreLibere.add(current.format(DateTimeFormatter.ofPattern("HH:mm")));
+            }
+            current = current.plusMinutes(30);
+        }
+
+        return oreLibere;
+    }
+
+    @PostMapping("/patient/appointments")
+    public String createAppointment(@RequestParam String reasonOfAppointment,
+                                    @RequestParam String date,
+                                    @RequestParam String time,
+                                    @AuthenticationPrincipal CustomUserDetails patientUser,
+                                    RedirectAttributes redirectAttributes){
+
+        try {
+            LocalDate data = LocalDate.parse(date);    // transformă "2026-03-10"
+            LocalTime ora = LocalTime.parse(time);     // transformă "14:30"
+
+            LocalDate azi = LocalDate.now();
+            if (data.isBefore(azi)) {
+                redirectAttributes.addFlashAttribute("error", "Data trebuie să fie azi sau viitoare");
+                return "redirect:/patient";
+            }
+
+
+            // verifică interval
+            if (ora.isBefore(LocalTime.of(8, 0)) || ora.isAfter(LocalTime.of(18, 0))) {
+                redirectAttributes.addFlashAttribute("error", "Ora 08:00-18:00");
+                return "redirect:/patient";
+            }
+
+            AppointmentsModel appointments = new AppointmentsModel();
+            UserModel patient = userRepository.findById(patientUser.getId()).get();
+            UserModel doctor = userRepository.findById(patientUser.getUser().getDoctorId()).get();
+
+            appointments.setReasonOfAppointment(reasonOfAppointment);
+            appointments.setPatient(patient);
+            appointments.setDoctor(doctor);
+            appointments.setDate(data);    // ✅ DATA DIN FORMULAR!
+            appointments.setTime(ora);     // ✅ ORA DIN FORMULAR!
+
+            List<AppointmentsModel> programari = appointmentsRepository
+                    .getAppointmentsByDate(doctor.getId(), "%" + data.toString() + "%");
+            if (programari.stream().anyMatch(a -> a.getTime().equals(ora))) {
+                redirectAttributes.addFlashAttribute("error", "Ora ocupată!");
+                return "redirect:/patient";
+            }
+
+            appointmentsRepository.save(appointments);
+            redirectAttributes.addFlashAttribute("success", "Programare salvată!");
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Date/oră invalide");
+        }
+
+        return "redirect:/patient";
+    }
+
+
 
     @PostMapping("/patient-monitoring")
     public String monitoringPatient(@RequestParam String bloodPressure,

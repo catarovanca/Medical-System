@@ -8,8 +8,10 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.List;
 
+//clasa implementeaza UserDetails si ne da access la UserModel si la rolurile userului
 public class CustomUserDetails implements UserDetails {
 
+    //incapsulam un userModel
     private final UserModel user;
 
     public CustomUserDetails(UserModel user) {
@@ -20,7 +22,6 @@ public class CustomUserDetails implements UserDetails {
         return user;
     }
 
-    // 👉 acces rapid la câmpuri
     public int getId() {
         return user.getId();
     }
@@ -40,15 +41,17 @@ public class CustomUserDetails implements UserDetails {
     }
 
 
+    //returneaza parola criptata din UserModel
     public String getPassword() {
         return user.getPassword();
     }
 
-
+    //la login lucrez cu email-ul ca si userName
     public String getUsername() {
         return user.getEmail();
     }
 
+    //toti userii sunt intotdeauna activi si neblocati
     public boolean isAccountNonExpired() { return true; }
     public boolean isAccountNonLocked() { return true; }
     public boolean isCredentialsNonExpired() { return true; }

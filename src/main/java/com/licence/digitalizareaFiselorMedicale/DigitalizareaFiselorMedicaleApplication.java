@@ -10,5 +10,4 @@ public class  DigitalizareaFiselorMedicaleApplication {
 		SpringApplication.run(DigitalizareaFiselorMedicaleApplication.class, args);
 		System.out.println("Hello!");
 	}
-
 }

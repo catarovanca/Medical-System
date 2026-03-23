@@ -23,24 +23,29 @@ public class UsersController {
     private RoleService roleService;
 
 
+    //afisez pagina de login
+    //Spring cauta template-ul si il trimite catre browser
     @GetMapping("login")
     public String login(){
 
         return "login";
     }
 
+    //afisez pagina de register unde user-ul poate completa datele
     @GetMapping("register")
     public String register(){
 
         return "register";
     }
 
+    //afisez o pagina statica, nu pune date in model, doar returneaza view-ul
     @GetMapping("profileDetails")
     public String profile(){
 
         return "profileDetails";
     }
 
+    //inregistrarea userului
     @PostMapping("/register")
     public String registerUser(@ModelAttribute UserModel user, RedirectAttributes redirectAttributes) {
         //seteaza rolul userului(admin)
@@ -54,10 +59,9 @@ public class UsersController {
         return "redirect:/home";  // redirecționează către "/home"
     }
 
-
+    //pagina de profil a userului logat
     @GetMapping("/profile")
     public String profile(@AuthenticationPrincipal CustomUserDetails user) {
-
         System.out.println("User email: " + user.getEmail());
         System.out.println("User id: " + user.getId());
 

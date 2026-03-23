@@ -20,9 +20,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+
+//controller spune lui Spring ca aceasta clasa contine rute web care returneaza view-uri
 @Controller
 public class PatientController {
 
+    //prin injectarea repository-urilor avem acces la users, istoric medical, consultatii, prescriptii, monitorizare si programari
     @Autowired
     UserRepository userRepository;
 
@@ -41,8 +44,9 @@ public class PatientController {
     @Autowired
     AppointmentsRepository appointmentsRepository;
 
-
-    //luam datele din db si le afisam in HTML
+    //afisez fisa medicala a unui pacient dupa id
+    //iau pacientul din DB, istoricul medical,consultatiile si prescriptiile
+    //pun toate aceste obiecte in model, ca apoi sa le afisez in .html
     @GetMapping("/patient-file/{id}")
     public String patientFile(@PathVariable int id, Model model) {
         UserModel patient = userRepository.findById(id).get();
@@ -58,10 +62,13 @@ public class PatientController {
         return "patient-file";
     }
 
+    //afisez pagina personala a pacientului logat
     @GetMapping("/patient")
     public String patient(Model model, @AuthenticationPrincipal CustomUserDetails patientUser){
+        //iau istoricul medical din DB dupa id-ul pacientului
         MedicalHistoryModel medicalHistory = medicalHistoryRepository.getMedicalHistoryByPatientId(patientUser.getId());
-        //creaza o lista cu indexul polen si indexul paracetamol
+        //transform in liste din istoricul medical unde iau campuri ca text prin virgule
+        //adica afisez elegant in HTML , ca elemente separate, nu ca un singur string lung
         List<String> allergies = Arrays.stream(medicalHistory.getAllergies().split(",")).map(String::trim)  // șterge spații
                 .collect(Collectors.toList());
         List<String> chronic_disease = Arrays.stream(medicalHistory.getChronic_disease().split(",")).map(String::trim)  // șterge spații
@@ -75,18 +82,25 @@ public class PatientController {
         List<String> hospitalizations= Arrays.stream(medicalHistory.getHospitalizations().split(",")).map(String::trim)  // șterge spații
                 .collect(Collectors.toList());
 
+
+        //iau consultatiile dupa id-ul pacientului
         List<ConsultationModel> consultation = consultationRepository.getConsultationByPatientId(patientUser.getId());
+        //prescriptiile pe consultatii, intr-un MAP(dictionar)
         Map<Integer, List<PrescriptionModel>> dict = new HashMap<>();
         for(int i = 0; i < consultation.size();i++){
             dict.put(consultation.get(i).getId(), prescriptionRepository.getPrescriptionByConsultationId(consultation.get(i).getId()));
         }
 
+        //iau prescriptiile dupa id-ul pacientului
         List<PrescriptionModel> prescriptionModel = prescriptionRepository.getPrescriptionByPatientId(patientUser.getId());
 
+        //iau inregistrariile de monitorizare dupa id-ul pacientului
         List <PatientMonitoringModel> monitoring = patientMonitoringRepository.getMonitoringByPatientId(patientUser.getId());
 
         String minDateTomorrow = LocalDate.now().plusDays(1)
                 .format(DateTimeFormatter.ISO_LOCAL_DATE);  // "2026-03-11"
+
+        //pun toate aceste obiecte mai jos in model ca sa le afisez in HTML
         model.addAttribute("minDateTomorrow", minDateTomorrow);
         model.addAttribute("allergies",allergies);
         model.addAttribute("chronic_disease",chronic_disease);
@@ -103,24 +117,28 @@ public class PatientController {
     }
 
 
+    //returnez view-ul de programari
     @GetMapping("/appointments")
     public String appointments(){
 
         return "appointments";
     }
 
+    //calculez orele libere pt o anumita data
     @PostMapping("/availableHours")
     @ResponseBody
     public List<String> availableHours(@RequestParam String date, @AuthenticationPrincipal CustomUserDetails patientUser){
 
+        //pentru pacientul logat iau doctorul lui
         int doctorId = patientUser.getUser().getDoctorId();
+        //caut programarile existente in acea zi
         List<AppointmentsModel> programari = appointmentsRepository.getAppointmentsByDate(doctorId, "%" + date + "%");
         // Generează toate sloturile posibile
         Set<LocalTime> ocupate = programari.stream()
                 .map(AppointmentsModel::getTime)
                 .collect(Collectors.toSet());
 
-        // Ore disponibile 08:00-18:00 la 30min
+        // construiesc lista de ore disponibile 08:00-18:00 la 30min
         List<String> oreLibere = new ArrayList<>();
         LocalTime current = LocalTime.of(8, 0);
         while (!current.isAfter(LocalTime.of(18, 0))) {
@@ -130,9 +148,11 @@ public class PatientController {
             current = current.plusMinutes(30);
         }
 
+        //returnez lista de ore libere ca JSON
         return oreLibere;
     }
 
+    //creez programarea
     @PostMapping("/patient/appointments")
     public String createAppointment(@RequestParam String reasonOfAppointment,
                                     @RequestParam String date,
@@ -151,7 +171,7 @@ public class PatientController {
             }
 
 
-            // verifică interval
+            // verific intervalul
             if (ora.isBefore(LocalTime.of(8, 0)) || ora.isAfter(LocalTime.of(18, 0))) {
                 redirectAttributes.addFlashAttribute("error", "Ora 08:00-18:00");
                 return "redirect:/patient";
@@ -160,12 +180,12 @@ public class PatientController {
             AppointmentsModel appointments = new AppointmentsModel();
             UserModel patient = userRepository.findById(patientUser.getId()).get();
             UserModel doctor = userRepository.findById(patientUser.getUser().getDoctorId()).get();
-
+            //setez
             appointments.setReasonOfAppointment(reasonOfAppointment);
             appointments.setPatient(patient);
             appointments.setDoctor(doctor);
-            appointments.setDate(data);    // ✅ DATA DIN FORMULAR!
-            appointments.setTime(ora);     // ✅ ORA DIN FORMULAR!
+            appointments.setDate(data);
+            appointments.setTime(ora);
 
             List<AppointmentsModel> programari = appointmentsRepository
                     .getAppointmentsByDate(doctor.getId(), "%" + data.toString() + "%");
@@ -173,37 +193,41 @@ public class PatientController {
                 redirectAttributes.addFlashAttribute("error", "Ora ocupată!");
                 return "redirect:/patient";
             }
-
             appointmentsRepository.save(appointments);
             redirectAttributes.addFlashAttribute("success", "Programare salvată!");
 
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Date/oră invalide");
         }
-
         return "redirect:/patient";
     }
 
 
-
+    //monitorizarea pacientului
     @PostMapping("/patient-monitoring")
     public String monitoringPatient(@RequestParam String bloodPressure,
                                     @RequestParam String pulse,
                                     @AuthenticationPrincipal CustomUserDetails patientUser){
 
+        //creez un obiect de tip PacientMonitoringModel
         PatientMonitoringModel monitoringPatient = new PatientMonitoringModel();
         UserModel patient = userRepository.getUserById(patientUser.getId());
+        //ii setez pacientul, data si ora curenta
         monitoringPatient.setBloodPressure(bloodPressure);
         monitoringPatient.setPulse(pulse);
         monitoringPatient.setPatient(patient);
         monitoringPatient.setDate(LocalDate.now());
         monitoringPatient.setHour(LocalTime.now());
 
+        //salvez in DB
         patientMonitoringRepository.save(monitoringPatient);
 
         return "redirect:/patient";
     }
 
+    //creez istoricul medical
+    //mai intai verific daca exista , daca nu creez unul nou
+    //daca exista ,il actualizez
     @PostMapping("/patient-medicalhistory")
     public String patientMedicalHistory(@RequestParam int patientId,
                                         @RequestParam(defaultValue = "") String chronic_disease,
@@ -243,10 +267,11 @@ public class PatientController {
             medicalHistoryRepository.save(medicalHistory);
         }
 
-        // Redirect către GET-ul paginii pacientului (PRG pattern)
+        // Redirect către GET-ul paginii pacientului
         return "redirect:/patient-file/" + patientId;
     }
 
+    //adaug consultatie noua pentru un pacient
     @PostMapping("/patient/add-consultation")
     public String addConsultation(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate consultationDate,
@@ -259,7 +284,7 @@ public class PatientController {
             @RequestParam int patientId,  // ID pacient din sesiune sau hidden field
             RedirectAttributes redirectAttributes) {
 
-        // 2. Creează consultația
+        // creez consultația
         UserModel doctor = userRepository.getUserById(doctor_id);
         UserModel patient = userRepository.getUserById(patientId);
         ConsultationModel consultation = new ConsultationModel();
@@ -272,13 +297,13 @@ public class PatientController {
         consultation.setTreatment(treatment);
         consultation.setPatient(patient);
 
-        // 3. Salvează
+        // salvez in DB
         consultationRepository.save(consultation);
 
         return "redirect:/patient-file/" + patientId + "?tab=consultation";  // înapoi la pagina pacientului
     }
 
-
+    //aici editez o consultatie existenta
     @PostMapping("/patient/update-consultation")
     public String updateConsultation(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate consultationDate,
@@ -290,7 +315,7 @@ public class PatientController {
                                      @RequestParam int patientId,
                                      @RequestParam int consultationId){
 
-        //iau din baza de date id-ul consultului
+        //iau din baza de date dupa id-ul consultului
         ConsultationModel consult = consultationRepository.getConsultationByConsultationId(consultationId);
         UserModel patient = userRepository.getUserById(patientId);
         consult.setConsultation_reason(consultation_reason);
@@ -300,11 +325,13 @@ public class PatientController {
         consult.setTreatment(treatment);
         consult.setConsultationDate(consultationDate);
 
+        //salvez in DB
         consultationRepository.save(consult);
 
         return "redirect:/patient-file/" + patientId + "?tab=consultation";
     }
 
+    //sterg consultatia dupa id
     @DeleteMapping("/patient-file/deleteConsultation/{id}")
     public ResponseEntity<Map<String, Object>> deleteConsultation(@PathVariable int id) {
         try {
@@ -317,6 +344,7 @@ public class PatientController {
                 return ResponseEntity.badRequest().body(response);
             }
 
+            //sterg dupa id
             consultationRepository.deleteById(id);
 
             Map<String, Object> response = new HashMap<>();
@@ -332,10 +360,7 @@ public class PatientController {
         }
     }
 
-
-
-
-//    salvam datele
+    //creez o prescriptie pentru un pacient, legata de o consultatie
     @PostMapping("/patient/add-prescription")
     public String addPrescription(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate prescription_date,
                                   @RequestParam(required = false, defaultValue = "") String medication,
@@ -359,12 +384,13 @@ public class PatientController {
         prescription.setNotes(notes);
         prescription.setConsultation(consultation);
 
-//        Salvam prescriptia in db
+        //salvez in DB
         prescriptionRepository.save(prescription);
 
         return "redirect:/patient-file/" + patientId + "?tab=prescription";
     }
 
+    //modific o prescriptie existenta
     @PostMapping("/patient/update-prescription")
     public String updatePrescription(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate prescriptionDate,
@@ -386,12 +412,13 @@ public class PatientController {
         prescription.setDuration(duration);
         prescription.setNotes(notes);
 
+        //salvez in DB
         prescriptionRepository.save(prescription);
 
         return "redirect:/patient-file/" + patientId + "?tab=prescription";
     }
 
-
+    //sterg o prescriptie dupa id
     @DeleteMapping("/patient-file/deletePrescription/{id}")
     public ResponseEntity<Map<String, Object>> deletePrescription(@PathVariable int id) {
         try {
@@ -403,7 +430,6 @@ public class PatientController {
                 response.put("message", "Prescripția nu există!");
                 return ResponseEntity.badRequest().body(response);
             }
-
             prescriptionRepository.deleteById(id);
 
             Map<String, Object> response = new HashMap<>();
@@ -418,5 +444,4 @@ public class PatientController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response) ;
         }
     }
-
 }

@@ -7,7 +7,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+//controller spune lui Spring ca aceasta clasa contine rute web care returneaza view-uri
 @Controller
+//pune un prefix comun pentru toate rutele din clasa
 @RequestMapping("/home")
 public class HomeController {
 
@@ -18,17 +20,17 @@ public class HomeController {
         String errorMessage = (String) session.getAttribute("errorMessage");
         if (errorMessage != null) {
             model.addAttribute("errorMessage", errorMessage);
-            session.removeAttribute("errorMessage");  // șterge-l să nu apară la refresh
+            session.removeAttribute("errorMessage");  // șterge ca să nu apară la refresh
         }
 
-        // ȘTERGE MESAJUL DUPĂ PRIMA AFIȘARE (pe orice /home/*)
+        //dupa prima afisare le sterge din sesiune mesajul
         String successMessage = (String) session.getAttribute("successMessage");
         if (successMessage != null) {
             model.addAttribute("successMessage", successMessage);
-            session.removeAttribute("successMessage");  // DISPĂRE ÎN URMĂTOARELE VIZITE
+            session.removeAttribute("successMessage");
         }
 
-        // Detectează tab activ
+        // detectează tab activ
         String path = request.getRequestURI().replace("/home", "").replaceAll("/", "");
         model.addAttribute("activeTab", path.isEmpty() ? "dashboard" : path);
 

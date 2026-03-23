@@ -9,9 +9,11 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-@Component
+@Component //Spring creeaza automat un bean pt aceasta clasa
 public class CustomAccessDeniedHandler implements AccessDeniedHandler {
 
+
+    //metoda handle se apeleaza atunci cand un user incearca sa acceseze o resursa dar nu are rolul de admin
     @Override
     public void handle(HttpServletRequest request,
                        HttpServletResponse response,

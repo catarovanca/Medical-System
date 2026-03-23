@@ -20,9 +20,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDate;
 import java.util.List;
 
-@Controller
+@Controller //controller spune lui Spring ca aceasta clasa contine rute web care returneaza view-uri sau raspunsuri HTTP
 public class DoctorController {
 
+    // Prin injectarea din Repository controllerul poate citi si modifica date din DB
     @Autowired
     UserRepository userRepository;
 
@@ -35,7 +36,8 @@ public class DoctorController {
     @Autowired
     AppointmentsRepository appointmentsRepository;
 
-
+    //afisez pagina principala a doctorului
+    //primesc doar pacientii care ii apartin acelui doctor
     @GetMapping("/doctor")
     public String doctor(Model model, @AuthenticationPrincipal CustomUserDetails user) {
         // Pregatim datele pe care dorim sa le transmitem spre HTML
@@ -51,7 +53,8 @@ public class DoctorController {
         return "doctor";
     }
 
-
+    //incarcam programarile doctorului curent
+    //luam id-ul doctorului logat si afisam programarile doctorului curent
     @GetMapping("/doctor/appointments")
     public String appointments(Model model,  @AuthenticationPrincipal CustomUserDetails doctorUser) {
         List <AppointmentsModel> appointments = appointmentsRepository.getAppointmentsByDoctorId(doctorUser.getId());
@@ -60,7 +63,8 @@ public class DoctorController {
         return "appointments";
     }
 
-
+    //creez un nou cont de pacient
+    //metoda primeste ca paramentrii nume, email, phoneNumber, dateOfBirth
     @PostMapping("/doctor/add-patient")
     public String addPatient(@RequestParam String nume,
                             @RequestParam String email,
@@ -69,16 +73,18 @@ public class DoctorController {
                              @AuthenticationPrincipal CustomUserDetails doctorUser,
                             RedirectAttributes redirectAttributes) {
 
-        // 1. Verifică email unic
+        //verific daca emailul exista deja
         if (userRepository.findByEmail(email).isPresent()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Email deja folosit!");
             return "redirect:/doctor";
         }
 
-        // 2. Găsește rolul PATIENT (DIRECT, fără Optional!)
+        //caut rolul PATIENT in DB
         RoleModel patientRole = roleRepository.findByName("PATIENT");
 
-        // 3. Creează pacientul
+        //creez un nou obiect de tip UserModel
+        //ii setez numele, emailul, telefonul, data nasterii, rolul si doctorul asociat
+        //setez si parola pacientului prin BCrypt
         UserModel patient = new UserModel();
         patient.setName(nume);
         patient.setEmail(email);
@@ -88,9 +94,10 @@ public class DoctorController {
         patient.setDateOfBirth(dateOfBirth);
         patient.setRole(patientRole);
 
-        // 4. Salvează (created/updated automatic)
+        //Salvez in DB
         userRepository.save(patient);
 
+        //trimit mesaj de succes
         redirectAttributes.addFlashAttribute("successMessage",
                 "Pacient " + nume + " a fost adăugat cu succes!");
         return "redirect:/doctor";

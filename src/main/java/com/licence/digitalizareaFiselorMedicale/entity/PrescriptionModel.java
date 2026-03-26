@@ -5,12 +5,12 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.util.Date;
 
-@Entity
-@Table(name = "prescription")
+@Entity //marcheaza clasa ca entitate de baza de date
+@Table(name = "prescription") //specifică numele tabelului
 public class PrescriptionModel {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY) //seteaza cheia primara auto-incrementata
     private int id;
     private LocalDate prescriptionDate;
     private String medication;

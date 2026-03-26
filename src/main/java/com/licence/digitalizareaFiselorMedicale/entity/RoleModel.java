@@ -2,12 +2,12 @@ package com.licence.digitalizareaFiselorMedicale.entity;
 
 import jakarta.persistence.*;
 
-@Entity
-@Table(name = "role")
+@Entity //marcheaza clasa ca entitate de baza de date
+@Table(name = "role") //specifică numele tabelului
 public class RoleModel {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY) //seteaza cheia primara auto-incrementata
     private int id;
     private String name;
 

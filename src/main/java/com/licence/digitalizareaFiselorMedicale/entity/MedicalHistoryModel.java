@@ -2,12 +2,12 @@ package com.licence.digitalizareaFiselorMedicale.entity;
 
 import jakarta.persistence.*;
 
-@Entity
-@Table(name = "medicalHistory")
+@Entity //marcheaza clasa ca entitate de baza de date
+@Table(name = "medicalHistory") //specifică numele tabelului
 public class MedicalHistoryModel {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY) //seteaza cheia primara auto-incrementata
     private int id;
     private String chronic_disease;
     private String allergies;

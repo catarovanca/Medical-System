@@ -161,6 +161,11 @@
                                         <td th:text="${doctor.phoneNumber}">0712345678</td>
                                         <td th:text="${doctor.dateOfBirth}">2000-01-01</td>
                                         <td>
+<!--                                            daca statusul doctorului este inactiv ,adauga clasa bg-primary-->
+<!--                                            altfel(cand este activ) ,adauga clasa bg-succes-->
+
+                                            <!-- dacă doctor.status == 'activ' => textul din span va fi 'Activ'
+                                                 altfel                        => textul afișat va fi 'Inactiv'-->
                                             <span
                                                     class="js--status text-white px-2 py-1 rounded-2"
                                                     th:classappend="${doctor.status != 'activ' ? 'bg-primary' : 'bg-success'}"
@@ -242,7 +247,6 @@
                                             </div>
                                         </td>
                                     </tr>
-
                                     </tbody>
                                 </table>
                             </div>

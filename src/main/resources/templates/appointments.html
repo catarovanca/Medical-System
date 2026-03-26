@@ -31,8 +31,10 @@
                         <th scope="col">Motiv</th>
                     </tr>
                     </thead>
+<!--                    pt fiecare programare din lista de programari-->
                     <tbody th:each="appointment : ${appointments}">
                     <tr>
+<!--                        afiseaza name,date,time si reason-->
                         <td th:text="${appointment.patient.name}">Maria</td>
                         <td th:text="${appointment.date}">2026-25-02</td>
                         <td th:text="${appointment.time}">11:00</td>

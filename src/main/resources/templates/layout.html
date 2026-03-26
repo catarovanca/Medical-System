@@ -33,7 +33,6 @@
     </div>
     <a class="navbar-brand fw-bold" href="/home">Digitalizarea Fișelor Medicale</a>
 
-    <!-- dacă vrei și burger pe mobil, păstrezi butonul -->
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
             aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -60,6 +59,7 @@
                   Fișe medicale
               </a>
 
+              <!-- DOCTOR -->
               <a th:href="@{/doctor/appointments}"
                  sec:authorize="hasAuthority('ROLE_Doctor')"
                  class="btn btn-outline-success btn-sm me-2">
@@ -75,6 +75,7 @@
                   Dashboard Pacient
               </a>
 
+              <!-- PACIENT -->
               <a th:href="@{/profileDetails}"
                  sec:authorize="hasAuthority('ROLE_Patient')"
                  class="btn btn-outline-success btn-sm me-2">
@@ -82,6 +83,7 @@
                   Profil
               </a>
 
+              <!-- DOCTOR -->
               <a th:href="@{/profileDetails}"
                  sec:authorize="hasAuthority('ROLE_Doctor')"
                  class="btn btn-outline-success btn-sm me-2">
